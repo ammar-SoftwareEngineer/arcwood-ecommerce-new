@@ -21,44 +21,54 @@ type ApiOptions = {
   query?: Record<string, string | number | undefined>;
 };
 
-export async function apiRequest<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const base = process.env.NEXT_PUBLIC_BACKEND_BASE_URL?.trim();
-  if (!base) throw new Error("NEXT_PUBLIC_BACKEND_BASE_URL is missing");
+export async function apiRequest<T>(
+  path: string,
+  { method, body, locale, token, guestToken, onGuestToken, query = {} }: ApiOptions = {},
+): Promise<T> {
+  const baseUrl = process.env.NEXT_PUBLIC_BACKEND_BASE_URL?.trim();
+  if (!baseUrl) throw new Error("NEXT_PUBLIC_BACKEND_BASE_URL is missing");
 
-  const url = new URL(path, base.replace(/\/+$/, "") + "/");
-  for (const [key, value] of Object.entries(options.query ?? {})) {
-    if (value !== undefined && value !== "") url.searchParams.set(key, String(value));
+  const url = new URL(path, baseUrl.replace(/\/+$/, "") + "/");
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || value === "") continue;
+    url.searchParams.set(key, String(value));
   }
 
+  const language = locale ?? await getLocale();
   const headers = new Headers({
     Accept: "application/json",
-    "Accept-Language": (options.locale ?? await getLocale()) === "ar" ? "ar" : "en",
+    "Accept-Language": language === "ar" ? "ar" : "en",
   });
-  if (options.body) headers.set("Content-Type", "application/json");
-  if (options.token) headers.set("Authorization", `Bearer ${options.token}`);
-  if (options.guestToken) headers.set("X-Guest-Token", options.guestToken);
+  if (body) headers.set("Content-Type", "application/json");
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (guestToken) headers.set("X-Guest-Token", guestToken);
 
   const response = await fetch(url, {
-    method: options.method,
+    method,
     headers,
-    body: options.body ? JSON.stringify(options.body) : undefined,
+    body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
     redirect: "error",
     signal: AbortSignal.timeout(15000),
   });
-  const guestToken = response.headers.get("X-Guest-Token");
-  if (guestToken) options.onGuestToken?.(guestToken);
+
+  const newGuestToken = response.headers.get("X-Guest-Token");
+  if (newGuestToken) onGuestToken?.(newGuestToken);
 
   if (response.status === 204) return undefined as T;
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    const message = Object.values(payload?.errors ?? {}).flat().find(
-      (value): value is string => typeof value === "string",
-    ) ?? payload?.message;
-    throw new ApiError(response.status, typeof message === "string" ? message : "Backend request failed");
-  }
-  if (payload === null) throw new Error("Backend returned an invalid JSON response");
-  return payload as T;
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new ApiError(response.status, getErrorMessage(data));
+  if (data === null) throw new Error("Backend returned an invalid JSON response");
+  return data as T;
+}
+
+function getErrorMessage(data: { message?: unknown; errors?: Record<string, unknown> } | null) {
+  const errors = Object.values(data?.errors ?? {}).flat();
+  const validationMessage = errors.find((error) => typeof error === "string");
+  if (validationMessage !== undefined) return validationMessage;
+  if (typeof data?.message === "string") return data.message;
+  return "Backend request failed";
 }
 
 export function apiErrorMessage(error: unknown, fallback: string) {

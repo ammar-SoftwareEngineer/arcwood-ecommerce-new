@@ -67,7 +67,7 @@ function ProductQuickView({
           <h2 id={titleId} className="text-lg font-semibold">
             {t("quickView.title")}
           </h2>
-          <button type="button" onClick={onClose} aria-label={t("quickView.close")} className="h-9 w-9 border border-black/15">
+          <button type="button" onClick={onClose} aria-label={t("quickView.close")} className="h-9 w-9 cursor-pointer border border-black/15">
             <FontAwesomeIcon icon={faXmark} className="mx-auto h-4 w-4" />
           </button>
         </div>
@@ -127,7 +127,7 @@ export default function ProductCardActions({ product }: { product: Product }) {
       <div className="pointer-events-auto flex gap-2 opacity-100 transition-all duration-300 md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center bg-white shadow-md hover:bg-(--primary) hover:text-white"
+          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center bg-white shadow-md hover:bg-(--primary) hover:text-white"
           aria-label={t("quickView.title")}
           onClick={(e) => {
             stopLink(e);
@@ -155,7 +155,7 @@ export default function ProductCardActions({ product }: { product: Product }) {
         ) : (
           <button
             type="button"
-            className="inline-flex h-10 items-center bg-white px-3 shadow-md hover:bg-(--primary) hover:text-white"
+            className="inline-flex h-10 cursor-pointer items-center bg-white px-3 shadow-md hover:bg-(--primary) hover:text-white"
             aria-label={t("addToCart")}
             onClick={(e) => {
               stopLink(e);
@@ -168,7 +168,7 @@ export default function ProductCardActions({ product }: { product: Product }) {
 
         <button
           type="button"
-          className={`inline-flex h-9 w-9 items-center justify-center ${
+          className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center ${
             inWishlist ? "bg-white text-(--primary)" : "bg-white text-(--primary) hover:bg-(--primary) hover:text-white"
           }`}
           aria-pressed={inWishlist}

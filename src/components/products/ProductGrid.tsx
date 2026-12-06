@@ -73,10 +73,10 @@ export default function ProductGrid({
           </SwiperSlide>
         ))}
         <div className="swiper-buttons md:block hidden ">
-          <button ref={nextButtonRef} type="button" className="swiper-button-next" aria-label="Next products">
+          <button ref={nextButtonRef} type="button" className="swiper-button-next cursor-pointer" aria-label="Next products">
             {locale === "ar" ? <IoIosArrowRoundBack size={20} /> : <IoIosArrowRoundForward size={20} />}
           </button>
-          <button ref={prevButtonRef} type="button" className="swiper-button-prev" aria-label="Previous products">
+          <button ref={prevButtonRef} type="button" className="swiper-button-prev cursor-pointer" aria-label="Previous products">
             {locale === "ar" ? <IoIosArrowRoundForward size={20} /> : <IoIosArrowRoundBack size={20} />}
           </button>
         </div>

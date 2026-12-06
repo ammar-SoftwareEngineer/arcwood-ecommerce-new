@@ -4,15 +4,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginAction } from "@/actions/login";
 import FormField from "@/components/ui/FormField";
 import { useForm } from "react-hook-form";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { z } from "zod";
-import { Link } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
 import { loginSchema } from "@/lib/validation/auth.schema";
 import { toast } from "sonner";
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginForm() {
+  const locale = useLocale();
   const t = useTranslations("auth.login");
   const {
     register,
@@ -35,7 +36,7 @@ export default function LoginForm() {
 
     toast.success("Welcome back! You are signed in.");
 
-    window.location.assign("/");
+    window.location.assign(getPathname({ href: "/", locale }));
   }
 
   return (

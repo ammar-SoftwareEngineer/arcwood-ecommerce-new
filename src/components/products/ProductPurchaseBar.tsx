@@ -37,9 +37,9 @@ export default function ProductPurchaseBar({
   const inWishlist = useWishlistStore((s) => s.isInWishlist(product.id));
 
   const btnMain =
-    "inline-flex w-full min-h-11 items-center justify-center gap-2 border border-main bg-main px-4 py-3 text-sm font-medium text-white hover:bg-main/90 sm:flex-1 sm:text-base";
+    "inline-flex w-full min-h-11 cursor-pointer items-center justify-center gap-2 border border-main bg-main px-4 py-3 text-sm font-medium text-white hover:bg-main/90 sm:flex-1 sm:text-base";
   const btnGhost =
-    "inline-flex w-full min-h-11 items-center justify-center gap-2 border border-main bg-white px-4 py-3 text-sm font-medium text-main hover:bg-main/5 sm:w-auto sm:min-w-0 sm:text-base";
+    "inline-flex w-full min-h-11 cursor-pointer items-center justify-center gap-2 border border-main bg-white px-4 py-3 text-sm font-medium text-main hover:bg-main/5 sm:w-auto sm:min-w-0 sm:text-base";
 
   return (
     <div className={className}>

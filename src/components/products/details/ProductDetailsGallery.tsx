@@ -86,7 +86,7 @@ export default function ProductDetailsGallery({ product }: { product: Product })
                 type="button"
                 onClick={() => setIndex(i)}
                 aria-current={index === i ? "true" : undefined}
-                className={`relative aspect-square h-16 w-16 shrink-0 overflow-hidden border bg-neutral-50 md:h-auto md:w-full ${
+                className={`relative aspect-square h-16 w-16 shrink-0 cursor-pointer overflow-hidden border bg-neutral-50 md:h-auto md:w-full ${
                   index === i ? THUMB_ON : THUMB_OFF
                 }`}
               >
@@ -110,7 +110,7 @@ export default function ProductDetailsGallery({ product }: { product: Product })
             <button
               type="button"
               onClick={() => setZoomOpen(false)}
-              className="absolute top-3 end-3 z-10 flex h-10 w-10 items-center justify-center text-3xl text-white hover:text-main sm:top-4 sm:end-4"
+              className="absolute top-3 end-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center text-3xl text-white hover:text-main sm:top-4 sm:end-4"
               aria-label={tZoom("close")}
             >
               ×
@@ -119,7 +119,7 @@ export default function ProductDetailsGallery({ product }: { product: Product })
               <>
                 <button
                   type="button"
-                  className="absolute inset-s-2 top-1/2 z-10 -translate-y-1/2 px-2 text-3xl text-white sm:inset-s-4"
+                  className="absolute inset-s-2 top-1/2 z-10 -translate-y-1/2 cursor-pointer px-2 text-3xl text-white sm:inset-s-4"
                   onClick={(e) => {
                     e.stopPropagation();
                     step(-1);
@@ -130,7 +130,7 @@ export default function ProductDetailsGallery({ product }: { product: Product })
                 </button>
                 <button
                   type="button"
-                  className="absolute inset-e-2 top-1/2 z-10 -translate-y-1/2 px-2 text-3xl text-white sm:inset-e-4"
+                  className="absolute inset-e-2 top-1/2 z-10 -translate-y-1/2 cursor-pointer px-2 text-3xl text-white sm:inset-e-4"
                   onClick={(e) => {
                     e.stopPropagation();
                     step(1);

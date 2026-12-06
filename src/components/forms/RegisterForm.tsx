@@ -4,15 +4,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { registerAction } from "@/actions/register";
 import FormField from "@/components/ui/FormField";
 import { useForm } from "react-hook-form";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { z } from "zod";
-import { Link } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
 import { registerSchema } from "@/lib/validation/auth.schema";
 import { toast } from "sonner";
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export default function RegisterForm() {
+  const locale = useLocale();
   const t = useTranslations("auth.register");
   const {
     register,
@@ -23,11 +24,7 @@ export default function RegisterForm() {
   });
 
   async function onSubmit(data: RegisterFormValues) {
-    const result = await registerAction({
-      name: data.name,
-      email: data.email,
-      password: data.password,
-    });
+    const result = await registerAction(data);
 
     if (!result.ok) {
       toast.error(result.error);
@@ -35,7 +32,7 @@ export default function RegisterForm() {
     }
 
     toast.success("Account created successfully. Welcome!");
-    window.location.assign("/");
+    window.location.assign(getPathname({ href: "/", locale }));
   }
 
   return (

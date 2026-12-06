@@ -103,7 +103,7 @@ export default function ProductDetails({
               role="tab"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`shrink-0 border-b-2 px-4 py-3.5 text-xs font-semibold uppercase tracking-wide transition sm:px-6 sm:text-sm ${
+              className={`shrink-0 cursor-pointer border-b-2 px-4 py-3.5 text-xs font-semibold uppercase tracking-wide transition sm:px-6 sm:text-sm ${
                 tab === id
                   ? "border-main bg-white text-main"
                   : "border-transparent text-black/50 hover:text-black/70"

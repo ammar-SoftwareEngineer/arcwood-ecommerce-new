@@ -1,7 +1,28 @@
-import NextAuth from "next-auth";
+import NextAuth, { AuthError, CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { ApiError, apiRequest } from "@/lib/api/client";
+import { loginSchema, registerSchema } from "@/lib/validation/auth.schema";
 import { guestCredentials, type ApiLogin } from "@/lib/api/customer";
+
+export type AuthResult = { ok: true } | { ok: false; error: string };
+
+class RegistrationError extends CredentialsSignin {
+  constructor(readonly userMessage: string) {
+    super();
+  }
+}
+
+function readCredentials(values: unknown, registering: boolean) {
+  if (registering) {
+    const parsed = registerSchema.safeParse(values);
+    if (!parsed.success) return null;
+    const { name, email, password, confirmPassword } = parsed.data;
+    return { name: name.trim(), email, password, password_confirmation: confirmPassword };
+  }
+
+  const parsed = loginSchema.safeParse(values);
+  return parsed.success ? parsed.data : null;
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
@@ -13,18 +34,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         email: { type: "email" },
         password: { type: "password" },
+        name: { type: "text" },
+        confirmPassword: { type: "password" },
       },
       async authorize(credentials) {
-        if (typeof credentials.email !== "string" || typeof credentials.password !== "string") return null;
+        const registering = credentials.name !== undefined;
+        const body = readCredentials(credentials, registering);
+        if (!body) return null;
+
         try {
-          const { data } = await apiRequest<ApiLogin>("auth/login", {
+          const { data } = await apiRequest<ApiLogin>(registering ? "auth/register" : "auth/login", {
             method: "POST",
-            body: { email: credentials.email.trim().toLowerCase(), password: credentials.password },
+            body: { ...body, email: body.email.trim().toLowerCase() },
             ...await guestCredentials(),
           });
           return { id: String(data.user.id), name: data.user.name, email: data.user.email, backendToken: data.token };
         } catch (error) {
-          if (error instanceof ApiError && [401, 422].includes(error.status)) return null;
+          if (error instanceof ApiError && [401, 422].includes(error.status)) {
+            if (registering && error.status === 422) throw new RegistrationError(error.message);
+            return null;
+          }
           throw error;
         }
       },
@@ -54,3 +83,29 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
 });
+
+export async function startCustomerSession(
+  credentials: { email: string; password: string; name?: string; confirmPassword?: string },
+  failureMessage: string,
+): Promise<AuthResult> {
+  try {
+    const destination = await signIn("credentials", {
+      ...credentials,
+      redirect: false,
+      redirectTo: "/",
+    });
+
+    if (new URL(destination).pathname === "/") return { ok: true };
+    return { ok: false, error: failureMessage };
+  } catch (error) {
+    if (error instanceof RegistrationError) {
+      return { ok: false, error: error.userMessage };
+    }
+    if (error instanceof AuthError && error.type === "CredentialsSignin") {
+      return { ok: false, error: failureMessage };
+    }
+
+    console.error("Could not start the customer session", error);
+    return { ok: false, error: "Something went wrong. Please try again." };
+  }
+}
