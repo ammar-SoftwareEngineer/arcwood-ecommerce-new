@@ -1,0 +1,20 @@
+{
+  "home": "Home",
+  "breadcrumb": "About Us",
+  "blogs": "Blogs",
+  "blog-details": "Blog Details",
+  "products": "Products",
+  "categories": "Categories",
+  "contact": "Contact Us",
+  "checkout": "Checkout",
+  "cart": "Cart",
+  "privacy-policy": "Privacy Policy",
+  "terms-conditions": "Terms & Conditions",
+  "shipping-delivery": "Shipping & Delivery",
+  "refund-return-policy": "Refund & Return Policy",
+  "login": "Login",
+  "register": "Register",
+  "forget-password": "Forgot Password",
+  "auth": "Authentication",
+  "error": "Error"
+}

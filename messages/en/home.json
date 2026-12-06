@@ -1,0 +1,55 @@
+{
+  "title": "To get started, edit the page.tsx file.",
+  "intro": "Looking for a starting point or more instructions? Head over to",
+  "introMiddle": "or the",
+  "introEnd": " center.",
+  "links": {
+    "templates": "Templates",
+    "learning": "Learning"
+  },
+  "products": {
+    "title": "Products",
+    "subtitle": "New Arrivals",
+    "pagination": {
+      "navAria": "Product list pagination",
+      "goToPage": "Go to page {n}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "summary": "Page {page} of {total}"
+    },
+    "empty": "No products found."
+  },
+  "categories": {
+    "title": " Shop by Category",
+    "subtitle": "Our Categories"
+  },
+  "why": {
+    "title": "Why Choose Us?",
+    "subtitle": "Why Choose Us?"
+  },
+  "discounts": {
+    "title": "Best Deal This Week",
+    "subtitle": "Discounts This Week"
+  },
+  "blogs": {
+    "title": "Blogs",
+    "subtitle": "Latest Blogs",
+    "pagination": {
+      "navAria": "Blog list pagination",
+      "goToPage": "Go to page {n}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "summary": "Page {page} of {total}"
+    }
+  },
+  "bestSeller": {
+    "title": "Best Seller ",
+    "subtitle": "Our Best Seller Products"
+  },
+  "cta": {
+    "viewAllCategories": "View All Categories",
+    "viewAllProducts": "View All Products",
+    "viewAllBestSellerProducts": "View All Best Seller Products",
+    "viewAllBlogs": "View All Blogs"
+  }
+}

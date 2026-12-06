@@ -1,0 +1,9 @@
+.hero-pages-section{
+    position: relative;
+    background: url("../../../public/hero/1.jpg") ;
+    background-size: cover;
+    background-position: bottom;
+    background-repeat: no-repeat;
+ 
+
+}

@@ -1,0 +1,20 @@
+{
+  "home": "الرئيسية",
+  "about": "من نحن",
+  "blogs": "المقالات",
+  "blog-details": "تفاصيل المقال",
+  "products": "المنتجات",
+  "categories": "الفئات",
+  "contact": "تواصل معنا",
+  "checkout": "إتمام الشراء",
+  "cart": "السلة",
+  "privacy-policy": "سياسة الخصوصية",
+  "terms-conditions": "الشروط والأحكام",
+  "shipping-delivery": "الشحن والتوصيل",
+  "refund-return-policy": "سياسة الاسترجاع والاسترداد",
+  "login": "تسجيل الدخول",
+  "register": "إنشاء حساب",
+  "forget-password": "نسيت كلمة المرور",
+  "auth": "المصادقة",
+  "error": "خطأ"
+}

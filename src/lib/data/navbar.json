@@ -1,0 +1,20 @@
+{
+  "navItems": [
+    { "href": "/", "labelKey": "nav.home" },
+    { "href": "/about", "labelKey": "nav.about" },
+    { "href": "/products", "labelKey": "nav.products" },
+    { "href": "/blogs", "labelKey": "nav.blogs" },
+    { "href": "/contact", "labelKey": "nav.contact" }
+  ],
+  "categoryItems": [
+    { "href": "/categories", "labelKey": "categoriesMenu.allCategories" },
+    { "href": "/products?category=Offices", "labelKey": "categoriesMenu.offices" },
+    { "href": "/products?category=Office Furniture", "labelKey": "categoriesMenu.officeFurniture" },
+    { "href": "/products?category=Working Station", "labelKey": "categoriesMenu.workingStation" },
+    { "href": "/products?category=Office Cupboards & Shannon", "labelKey": "categoriesMenu.officeCupboardsShannon" },
+    { "href": "/products?category=Meeting Table", "labelKey": "categoriesMenu.meetingTable" },
+    { "href": "/products?category=Chairs", "labelKey": "categoriesMenu.chairs" },
+    { "href": "/products?category=Counter reception", "labelKey": "categoriesMenu.counterReception" },
+    { "href": "/products?category=Office blinds", "labelKey": "categoriesMenu.officeBlinds" }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "new": "جديد",
+  "quickView": {
+    "title": "معاينة سريعة",
+    "close": "إغلاق",
+    "viewDetails": "عرض التفاصيل الكاملة",
+    "share": "مشاركة",
+    "bestSeller": "الأكثر مبيعاً",
+    "addToWishlist": "أضف للمفضلة",
+    "removeFromWishlist": "إزالة من المفضلة"
+  },
+  "addToCart": "أضف للسلة",
+  "quantity": "الكمية",
+  "decreaseQuantity": "تقليل الكمية",
+  "increaseQuantity": "زيادة الكمية",
+  "removeFromCart": "إزالة من السلة",
+  "cart": {
+    "title": "السلة",
+    "close": "إغلاق السلة",
+    "empty": "سلتك فارغة",
+    "continueShopping": "متابعة التسوق",
+    "subtotal": "المجموع الفرعي",
+    "viewCart": "عرض السلة",
+    "checkout": "إتمام الشراء",
+    "product": "المنتج",
+    "unitPrice": "السعر",
+    "quantity": "الكمية",
+    "lineTotal": "الإجمالي",
+    "remove": "إزالة",
+    "actions": "إجراءات",
+    "viewProduct": "عرض",
+    "discount": "الخصم",
+    "total": "الإجمالي",
+    "items": "{count, plural, one {منتج واحد} other {# منتجات}}",
+    "coupon": {
+      "label": "كود الخصم",
+      "placeholder": "أدخل الكود",
+      "apply": "تطبيق",
+      "remove": "إزالة",
+      "applied": "{code} (−{percent}%)"
+    }
+  },
+  "wishlist": {
+    "title": "المفضلة",
+    "close": "إغلاق المفضلة",
+    "empty": "لا يوجد منتجات في المفضلة",
+    "continueShopping": "متابعة التسوق",
+    "viewWishlist": "عرض المفضلة"
+  },
+  "sort": {
+    "label": "ترتيب حسب"
+  },
+  "toolbar": {
+    "columns": "عدد الأعمدة",
+    "cols2": "عمودان",
+    "cols3": "3 أعمدة",
+    "cols4": "4 أعمدة"
+  },
+  "details": {
+    "galleryThumbs": "صور المنتج",
+    "lightbox": {
+      "title": "معرض صور {name}",
+      "open": "عرض الصورة بالحجم الكامل",
+      "close": "إغلاق عارض الصور",
+      "prev": "الصورة السابقة",
+      "next": "الصورة التالية",
+      "counter": "{current} / {total}"
+    },
+    "delivery": {
+      "title": "مدة التوصيل",
+      "productDays": "{days} أيام عمل بعد تأكيد الطلب",
+      "defaultRange": "٣–٥ أيام عمل",
+      "defaultPeak": "قد تصل إلى ١٠ أيام في المواسم",
+      "coverage": "التوصيل داخل مصر"
+    },
+    "payment": {
+      "title": "طرق الدفع",
+      "cod": "الدفع عند الاستلام",
+      "bank": "تحويل بنكي",
+      "cards": "فيزا، ماستركارد، أمريكان إكسبريس وبال باي"
+    },
+    "category": "التصنيف",
+    "description": "الوصف",
+    "descriptionEmpty": "لا يوجد وصف لهذا المنتج حالياً.",
+    "material": "الخامة",
+    "related": "منتجات ذات صلة",
+    "backToProducts": "العودة للمنتجات",
+    "tabs": {
+      "aria": "معلومات المنتج",
+      "specifications": "المواصفات",
+      "description": "الوصف",
+      "reviews": "التقييمات"
+    },
+    "specs": {
+      "name": "الاسم",
+      "brand": "العلامة التجارية",
+      "code": "الكود",
+      "barcode": "الباركود",
+      "material": "الخامة",
+      "warranty": "الضمان",
+      "afterSale": "خدمة ما بعد البيع",
+      "vatExcluded": "الأسعار لا تشمل ضريبة القيمة المضافة",
+      "transportExcluded": "الأسعار لا تشمل النقل والتركيب",
+      "supplyDuration": "مدة التوريد"
+    },
+    "reviews": {
+      "count": "{count} تقييم",
+      "noReviewsYet": "لا توجد تقييمات بعد",
+      "stars": "{count} نجوم",
+      "noteLabel": "ملاحظة",
+      "bookingNote": "يجب دفع 25% من إجمالي السعر لتأكيد الحجز."
+    }
+  },
+  "filters": {
+    "title": "التصفية",
+    "open": "التصفية",
+    "close": "إغلاق التصفية",
+    "search": "بحث",
+    "searchPlaceholder": "ابحث باسم المنتج…",
+    "material": "الخامة",
+    "allMaterials": "كل الخامات",
+    "price": "السعر (جنيه)",
+    "minPrice": "من",
+    "maxPrice": "إلى",
+    "flags": "خصائص المنتج",
+    "isNew": "وصل حديثاً",
+    "bestSeller": "الأكثر مبيعاً",
+    "category": "الفئة",
+    "apply": "تطبيق التصفية",
+    "loading": "جاري التحميل…",
+    "clear": "مسح التصفية"
+  }
+}

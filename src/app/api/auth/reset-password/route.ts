@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server";
+import { resetPasswordAction } from "@/actions/resetPassword";
+
+export async function POST(req: Request) {
+  const { token, password, email } = await req.json();
+
+  if (typeof token !== "string" || typeof password !== "string" || typeof email !== "string") {
+    return NextResponse.json({ error: "Token, email and password are required" }, { status: 400 });
+  }
+
+  if (password.length < 6) {
+    return NextResponse.json(
+      { error: "Password must be at least 6 characters" },
+      { status: 400 }
+    );
+  }
+
+  const result = await resetPasswordAction(token, password, email);
+
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error }, { status: 400 });
+  }
+
+  return NextResponse.json({ success: true });
+}

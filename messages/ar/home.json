@@ -1,0 +1,55 @@
+{
+  "title": "للبدء، عدّل ملف page.tsx.",
+  "intro": "تبحث عن نقطة انطلاق أو المزيد من التعليمات؟ تصفح",
+  "introMiddle": "أو",
+  "introEnd": ".",
+  "links": {
+    "templates": "القوالب",
+    "learning": "التعلّم"
+  },
+  "products": {
+    "title": "منتجاتنا",
+    "subtitle": "أحدث الإصدارات",
+    "pagination": {
+      "navAria": "تصفح صفحات المنتجات",
+      "goToPage": "الانتقال إلى الصفحة {n}",
+      "previous": "الصفحة السابقة",
+      "next": "الصفحة التالية",
+      "summary": "صفحة {page} من {total}"
+    },
+    "empty": "لا توجد منتجات."
+  },
+  "categories": {
+    "title": "فئاتنا",
+    "subtitle": "تصفح الفئات"
+  },
+  "bestSeller": {
+    "title": "أفضل المنتجات",
+    "subtitle": "أفضل المنتجات"
+  },
+  "why": {
+    "title": "لماذا نحن؟",
+    "subtitle": "لماذا نحن؟"
+  },
+  "discounts": {
+    "title": "أفضل عرض هذا الأسبوع",
+    "subtitle": "الخصومات هذا الأسبوع"
+  },
+  "blogs": {
+    "title": "المقالات",
+    "subtitle": "أحدث المقالات",
+    "pagination": {
+      "navAria": "تصفح صفحات المقالات",
+      "goToPage": "الانتقال إلى الصفحة {n}",
+      "previous": "الصفحة السابقة",
+      "next": "الصفحة التالية",
+      "summary": "صفحة {page} من {total}"
+    }
+  },
+  "cta": {
+    "viewAllProducts": "عرض كل المنتجات",
+    "viewAllCategories": "عرض كل الفئات",
+    "viewAllBestSellerProducts": "عرض كل أفضل المنتجات",
+    "viewAllBlogs": "عرض كل المقالات"
+  }
+}

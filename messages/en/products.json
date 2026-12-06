@@ -1,0 +1,133 @@
+{
+  "new": "New",
+  "quickView": {
+    "title": "Quick view",
+    "close": "Close",
+    "viewDetails": "View full details",
+    "share": "Share",
+    "bestSeller": "Best seller",
+    "addToWishlist": "Add to wishlist",
+    "removeFromWishlist": "Remove from wishlist"
+  },
+  "addToCart": "Add to cart",
+  "quantity": "Quantity",
+  "decreaseQuantity": "Decrease quantity",
+  "increaseQuantity": "Increase quantity",
+  "removeFromCart": "Remove from cart",
+  "cart": {
+    "title": "Cart",
+    "close": "Close cart",
+    "empty": "Your cart is empty",
+    "continueShopping": "Continue shopping",
+    "subtotal": "Subtotal",
+    "viewCart": "View cart",
+    "checkout": "Checkout",
+    "product": "Product",
+    "unitPrice": "Price",
+    "quantity": "Quantity",
+    "lineTotal": "Total",
+    "remove": "Remove",
+    "actions": "Actions",
+    "viewProduct": "View",
+    "discount": "Discount",
+    "total": "Total",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "coupon": {
+      "label": "Coupon code",
+      "placeholder": "Enter code",
+      "apply": "Apply",
+      "remove": "Remove",
+      "applied": "{code} (−{percent}%)"
+    }
+  },
+  "wishlist": {
+    "title": "Wishlist",
+    "close": "Close wishlist",
+    "empty": "Your wishlist is empty",
+    "continueShopping": "Continue shopping",
+    "viewWishlist": "View wishlist"
+  },
+  "sort": {
+    "label": "Sort by"
+  },
+  "toolbar": {
+    "columns": "Grid columns",
+    "cols2": "2 columns",
+    "cols3": "3 columns",
+    "cols4": "4 columns"
+  },
+  "details": {
+    "galleryThumbs": "Product images",
+    "lightbox": {
+      "title": "Image gallery for {name}",
+      "open": "View full size image",
+      "close": "Close image viewer",
+      "prev": "Previous image",
+      "next": "Next image",
+      "counter": "{current} / {total}"
+    },
+    "delivery": {
+      "title": "Delivery time",
+      "productDays": "{days} business days after order confirmation",
+      "defaultRange": "3–5 business days",
+      "defaultPeak": "Up to 10 days during peak seasons",
+      "coverage": "Delivery across Egypt"
+    },
+    "payment": {
+      "title": "Payment methods",
+      "cod": "Cash on delivery",
+      "bank": "Bank transfer",
+      "cards": "Visa, Mastercard, Amex & PayPal"
+    },
+    "category": "Category",
+    "description": "Description",
+    "descriptionEmpty": "No description available for this product yet.",
+    "material": "Material",
+    "related": "Related Products",
+    "backToProducts": "Back to products",
+    "tabs": {
+      "aria": "Product information",
+      "specifications": "Specifications",
+      "description": "Description",
+      "reviews": "Reviews"
+    },
+    "specs": {
+      "name": "Name",
+      "brand": "Brand",
+      "code": "Code",
+      "barcode": "Barcode",
+      "material": "Material",
+      "warranty": "Warranty",
+      "afterSale": "After Sale Service",
+      "vatExcluded": "Prices exclude value-added tax",
+      "transportExcluded": "Prices exclude transportation and installation",
+      "supplyDuration": "Supplying duration"
+    },
+    "reviews": {
+      "count": "{count} Reviews",
+      "noReviewsYet": "No reviews yet",
+      "stars": "{count} Stars",
+      "noteLabel": "Note",
+      "bookingNote": "You must pay 25% of the total price to confirm your booking."
+    }
+  },
+  "filters": {
+    "title": "Filters",
+    "open": "Filters",
+    "close": "Close filters",
+    "search": "Search",
+    "searchPlaceholder": "Search by product name…",
+    "material": "Material",
+    "allMaterials": "All materials",
+    "price": "Price (EGP)",
+    "minPrice": "Min",
+    "maxPrice": "Max",
+    "flags": "Product flags",
+    "isNew": "New arrivals",
+    "bestSeller": "Best sellers",
+    "category": "Category",
+    "apply": "Apply filters",
+    "loading": "Loading…",
+    "clear": "Clear filters"
+  }
+}

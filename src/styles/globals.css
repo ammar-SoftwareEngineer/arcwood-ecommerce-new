@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+@import "./home/CategoriesSection.module.css";
+@import "./home/HeroSection.module.css";
+@import "./layout/Header.css";
+@import "./home/products.css";
+@import "./layout/Footer.css";
+@import "./layout/HeroPages.css";
+
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --primary: #862742;
+  --white: #ffffff;
+  --black: #000000;
+}
+
+.text-main {
+  color: var(--primary);
+}
+
+.bg-main {
+  background-color: var(--primary);
+}
+
+html,
+body {
+  overflow-x: hidden !important;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  font-family: 'Barlow Condensed', sans-serif;
+
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--primary);
+
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+  font-weight: 700 !important;
+
+}
+
+[dir="rtl"] body {
+  font-family: "Cairo", sans-serif !important;
+}
+
+/* ===== CTA Button ===== */
+.cta {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  padding: 14px 40px;
+  cursor: pointer;
+
+  transition: background 0.3s ease, color 0.3s ease;
+
+  &:hover {
+    background: var(--white);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+
+  }
+}
+
+.cta-outline {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: var(--white);
+  border: 1px solid var(--primary);
+  padding: 14px 40px;
+  cursor: pointer;
+
+  transition: background 0.3s ease, color 0.3s ease;
+
+  &:hover {
+    background: var(--primary);
+    color: var(--white);
+  }
+}
+
+/* ===== Header ===== */
+.header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.hexIcon {
+  width: 28px;
+  height: 32px;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: var(--primary);
+  margin: 0 auto 16px;
+}
+
+.subtitle {
+  font-size: 12px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 14px;
+  font-weight: 600 !important;
+}
+
+.title {
+  font-size: 50px;
+  color: var(--black);
+  line-height: 1.1;
+  margin: 0;
+}
+
+/* ===== Divider ===== */
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+
+  .line,
+  .lineReverse {
+    display: block;
+    width: 60px;
+    height: 1px;
+  }
+
+  .line {
+    background: linear-gradient(90deg, transparent, var(--primary));
+  }
+
+  .dot {
+    display: block;
+    width: 12px;
+    height: 12px;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: var(--primary);
+  }
+
+  .lineReverse {
+    background: linear-gradient(90deg, var(--primary), transparent);
+  }
+}
+
+.about-header,
+.discounts-header {
+  text-align: justify !important;
+  margin-bottom: 0 !important;
+
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 12px;
+    margin-top: 20px;
+
+    .line,
+    .lineReverse {
+      display: block;
+      width: 60px;
+      height: 1px;
+    }
+
+    .line {
+      background: linear-gradient(90deg, transparent, var(--primary));
+    }
+
+    .dot {
+      display: block;
+      width: 12px;
+      height: 12px;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      background: var(--primary);
+    }
+
+    .lineReverse {
+      background: linear-gradient(90deg, var(--primary), transparent);
+    }
+  }
+}
+
+.swiper-button-next,
+.swiper-button-prev {
+  color: var(--primary);
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  & svg {
+    color: var(--white);
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  &:hover {
+    background: var(--white);
+
+    svg {
+      color: var(--primary);
+    }
+
+    border: 1px solid var(--primary);
+  }
+}
