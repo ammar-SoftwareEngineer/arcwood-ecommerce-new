@@ -37,9 +37,6 @@ function ProductQuickView({
   const t = useTranslations("products");
   const titleId = useId();
   const href = `/products/${product.slug ?? productSlug(product.name)}` as const;
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => setReady(true), []);
 
   useEffect(() => {
     if (!open) return;
@@ -52,7 +49,7 @@ function ProductQuickView({
     };
   }, [open, onClose]);
 
-  if (!open || !ready) return null;
+  if (!open) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-2200 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
@@ -60,10 +57,10 @@ function ProductQuickView({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[min(90dvh,720px)] w-full max-w-3xl flex-col overflow-hidden bg-white shadow-2xl"
+        className="flex max-h-[min(calc(100dvh_-_2rem),36rem)] w-full max-w-[40rem] flex-col overflow-hidden bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-black/10 px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between border-b border-black/10 px-4 py-3">
           <h2 id={titleId} className="text-lg font-semibold">
             {t("quickView.title")}
           </h2>
@@ -72,11 +69,11 @@ function ProductQuickView({
           </button>
         </div>
 
-        <div className="overflow-y-auto p-4 md:p-6">
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="relative aspect-square bg-neutral-50">
+        <div className="min-h-0 overflow-y-auto p-4 sm:p-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="relative mx-auto aspect-square w-full max-w-56 bg-neutral-50 sm:aspect-auto sm:min-h-56 sm:max-w-none">
               {product.image_url ? (
-                <Image src={product.image_url} alt={product.name} fill className="object-cover" sizes="400px" />
+                <Image src={product.image_url} alt={product.name} fill className="object-cover" sizes="(min-width: 640px) 292px, 224px" />
               ) : (
                 <span className="flex h-full items-center justify-center text-sm text-neutral-400">{product.name}</span>
               )}
@@ -87,7 +84,7 @@ function ProductQuickView({
                 <span className="quick-view-badge w-fit text-xs font-medium uppercase text-white">{t("new")}</span>
               )}
               {product.category && (
-                <p className="w-fit bg-(--primary) px-2 py-1 text-sm font-medium uppercase text-white">{product.category}</p>
+                <p className="w-fit bg-main px-2 py-1 text-sm font-medium uppercase text-white">{product.category}</p>
               )}
               <h3 className="text-xl font-semibold">{product.name}</h3>
               <p className="text-main text-xl font-medium tabular-nums">{product.price_egp.toLocaleString()} EGP</p>
@@ -96,7 +93,7 @@ function ProductQuickView({
               </Link>
               <ProductPurchaseBar
                 product={product}
-                className="mt-auto flex flex-col gap-3 pt-2 sm:flex-row sm:items-center"
+                className="mt-auto flex flex-col gap-2 pt-2 sm:flex-row sm:flex-wrap sm:items-center"
                 stepperClassName="w-full flex-1 justify-center gap-3 px-2 py-1.5"
               />
             </div>
@@ -117,7 +114,14 @@ export default function ProductCardActions({ product }: { product: Product }) {
   const cartPayload = toCartPayload(product);
   const addItem = useCartStore((s) => s.addItem);
   const decreaseItem = useCartStore((s) => s.decreaseItem);
-  const cartQty = useCartStore((s) => s.items.find((i) => i.product_id === product.id)?.quantity ?? 0);
+  const cartLine = useCartStore((s) =>
+    s.items.find(
+      (i) =>
+        i.product_id === product.id &&
+        (!product.variant_id || i.variant_id === product.variant_id),
+    ),
+  );
+  const cartQty = cartLine?.quantity ?? 0;
   const addWishlist = useWishlistStore((s) => s.addItem);
   const removeWishlist = useWishlistStore((s) => s.removeItem);
   const inWishlist = useWishlistStore((s) => s.isInWishlist(product.id));
@@ -127,7 +131,7 @@ export default function ProductCardActions({ product }: { product: Product }) {
       <div className="pointer-events-auto flex gap-2 opacity-100 transition-all duration-300 md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">
         <button
           type="button"
-          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center bg-white shadow-md hover:bg-(--primary) hover:text-white"
+          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center bg-white shadow-md hover:bg-main hover:text-white"
           aria-label={t("quickView.title")}
           onClick={(e) => {
             stopLink(e);
@@ -145,7 +149,11 @@ export default function ProductCardActions({ product }: { product: Product }) {
             increaseLabel={t("increaseQuantity")}
             onDecrease={(e) => {
               stopLink(e);
-              void decreaseCartWithToast(decreaseItem, toastT, product.id);
+              void decreaseCartWithToast(
+                (productId) => decreaseItem(productId, cartLine?.id),
+                toastT,
+                product.id,
+              );
             }}
             onIncrease={(e) => {
               stopLink(e);
@@ -155,7 +163,7 @@ export default function ProductCardActions({ product }: { product: Product }) {
         ) : (
           <button
             type="button"
-            className="inline-flex h-10 cursor-pointer items-center bg-white px-3 shadow-md hover:bg-(--primary) hover:text-white"
+            className="inline-flex h-10 cursor-pointer items-center bg-white px-3 shadow-md hover:bg-main hover:text-white"
             aria-label={t("addToCart")}
             onClick={(e) => {
               stopLink(e);
@@ -168,8 +176,10 @@ export default function ProductCardActions({ product }: { product: Product }) {
 
         <button
           type="button"
-          className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center ${
-            inWishlist ? "bg-white text-(--primary)" : "bg-white text-(--primary) hover:bg-(--primary) hover:text-white"
+          className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center shadow-md ${
+            inWishlist
+              ? "bg-white text-main"
+              : "bg-white text-main hover:bg-main hover:text-white"
           }`}
           aria-pressed={inWishlist}
           onClick={(e) => {
@@ -177,7 +187,7 @@ export default function ProductCardActions({ product }: { product: Product }) {
             void toggleProductWishlist(product, inWishlist, addWishlist, removeWishlist, toastT);
           }}
         >
-          {inWishlist ? <IoIosHeart size={25} /> : <IoIosHeartEmpty size={25} />}
+          {inWishlist ? <IoIosHeart size={22} /> : <IoIosHeartEmpty size={22} />}
         </button>
       </div>
 

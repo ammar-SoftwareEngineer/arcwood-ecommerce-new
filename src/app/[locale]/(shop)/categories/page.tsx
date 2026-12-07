@@ -1,4 +1,3 @@
-import { getTranslations } from "next-intl/server";
 import HeroPages from "@/components/layout/hero/HeroPages";
 import CategoryGrid from "@/components/categories/CategoryGrid";
 import { getCategories } from "@/lib/api/categories";

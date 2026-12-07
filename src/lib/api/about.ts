@@ -9,14 +9,10 @@ export async function getAboutSections() {
       id: section.key,
       slug: section.key,
       badge: section.eyebrow ?? "",
-      badge_ar: section.eyebrow ?? "",
       title: section.title ?? "",
-      title_ar: section.title ?? "",
       description: section.body ?? "",
-      description_ar: section.body ?? "",
       image: section.image_url,
       image_alt: section.title ?? "",
-      image_alt_ar: section.title ?? "",
     }));
 }
 

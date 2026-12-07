@@ -1,10 +1,16 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { apiErrorMessage, type ApiData } from "@/lib/api/client";
 import { customerRequest } from "@/lib/api/customer";
 import { checkoutSchema, type CheckoutFormValues } from "@/lib/validation/checkout.schema";
 
-type Quote = { shipping: { fee: number } | null; total: number; cities: string[] };
+type Quote = {
+  shipping: { fee: number } | null;
+  total: number;
+  cities: string[];
+  default_address?: { line: string; city: string; postal_code: string; phone: string } | null;
+};
 
 export async function checkoutQuoteAction(city?: string) {
   try {
@@ -36,6 +42,12 @@ export async function checkoutAction(data: CheckoutFormValues): Promise<Checkout
         payment_method: values.paymentMethod,
       },
     });
+    if (order.payment_url) {
+      (await cookies()).set("arcwood-checkout", `${order.data.number}\n${values.email}`, {
+        httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
+        path: "/", maxAge: 60 * 60,
+      });
+    }
     return { ok: true, orderId: order.data.number, paymentUrl: order.payment_url };
   } catch (error) {
     return { ok: false, error: apiErrorMessage(error, "Could not place your order. Please try again.") };

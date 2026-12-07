@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@import "./home/CategoriesSection.module.css";
+@import "./home/CategoriesSection.css";
 @import "./home/HeroSection.module.css";
 @import "./layout/Header.css";
 @import "./home/products.css";

@@ -1,15 +1,15 @@
 /**
- * Shared product helpers for links and cart/wishlist optimistic UI payloads.
+ * Shared product helpers for links and cart/wishlist UI payloads.
  */
 import type { Product } from "@/lib/api/products";
 import type { CartItem, WishlistItem } from "@/store/types";
 
-/** URL slug until PDP loads by id — matches current /products/[slug] routes. */
+/** Fallback slug when API slug is missing. */
 export function productSlug(name: string) {
   return name.toLowerCase().replace(/ /g, "-");
 }
 
-/** Snapshot sent to cart store before server action runs. */
+/** Fields passed into cart add/increase actions + toast UI. */
 export function toCartPayload(product: Product): Omit<CartItem, "id" | "quantity"> {
   return {
     product_id: product.id,
@@ -21,7 +21,7 @@ export function toCartPayload(product: Product): Omit<CartItem, "id" | "quantity
   };
 }
 
-/** Re-use line item fields when +/- quantity in cart drawer. */
+/** Re-use line item fields when +/- quantity in the cart drawer. */
 export function toCartPayloadFromItem(item: CartItem): Omit<CartItem, "id" | "quantity"> {
   return {
     product_id: item.product_id,
@@ -33,7 +33,7 @@ export function toCartPayloadFromItem(item: CartItem): Omit<CartItem, "id" | "qu
   };
 }
 
-/** Snapshot for wishlist store optimistic UI (server only needs product_id). */
+/** Fields for wishlist add action + toast UI (server mainly needs product_id). */
 export function toWishlistPayload(product: Product): Omit<WishlistItem, "id"> {
   return {
     product_id: product.id,

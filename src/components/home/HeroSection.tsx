@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import slider1 from "../../../public/slider/slider1.webp";
 import slider2 from "../../../public/slider/slider2.webp";
 import styles from "@/styles/home/HeroSection.module.css";
-import { IoIosArrowRoundForward, IoIosArrowRoundBack  } from "react-icons/io";
 
 
 
@@ -104,16 +103,6 @@ export default function HeroSection({ apiSlides }: { apiSlides: { image: string 
     return () => clearTimers();
   }, [clearTimers]);
 
-  const handlePrev = () => {
-    const prev = (current - 1 + slides.length) % slides.length;
-    goTo(prev, current, "prev");
-  };
-
-  const handleNext = () => {
-    const next = (current + 1) % slides.length;
-    goTo(next, current, "next");
-  };
-
   return (
     <section className={styles.wrapper + " h-[60vh] md:h-screen "}>
       <div className={styles.bg} style={{ backgroundImage: `url(${bgImage})` }} />
@@ -135,25 +124,6 @@ export default function HeroSection({ apiSlides }: { apiSlides: { image: string 
           ))}
         </div>
       )}
-
-      {/* <button
-        type="button"
-        className={`${styles.arrow} ${styles.arrowLeft}`}
-        onClick={handlePrev}
-        aria-label="Previous slide"
-      >
-        <IoIosArrowRoundBack size={25} className="icon-arrow cursor-pointer transition-colors " />
-      </button>
-      <button
-        type="button"
-        className={`${styles.arrow} ${styles.arrowRight}`}
-        onClick={handleNext}
-        aria-label="Next slide"
-      >
-   <IoIosArrowRoundForward size={25} className="icon-arrow cursor-pointer transition-colors  " />
-      </button> */}
-
-     
     </section>
   );
 }

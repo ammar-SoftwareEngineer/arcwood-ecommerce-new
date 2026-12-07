@@ -6,7 +6,7 @@ import { getCartProduct } from "@/lib/api/products";
 import type { CartItem } from "@/store/types";
 
 export type CartToastKey = "cartProductNotFound" | "cartSaveFailed" | "cartRemoveFailed";
-export type CartResult = { ok: true } | { ok: false; messageKey: CartToastKey };
+export type CartResult = { ok: true; items: CartItem[] } | { ok: false; messageKey: CartToastKey };
 
 type ApiCartItem = {
   id: number;
@@ -19,31 +19,34 @@ type ApiCartItem = {
   quantity: number;
 };
 
-async function getItems() {
-  return (await customerRequest<ApiData<{ items: ApiCartItem[] }>>("cart")).data.items;
+type ApiCart = ApiData<{ items: ApiCartItem[] }>;
+
+function cartItems(cart: ApiCart): CartItem[] {
+  return cart.data.items.map((item) => ({
+    id: String(item.id),
+    product_id: String(item.product_id),
+    variant_id: item.variant_id == null ? undefined : String(item.variant_id),
+    slug: item.slug,
+    name: item.name,
+    price_egp: Number(item.unit_price),
+    image_url: item.image_url,
+    quantity: item.quantity,
+  }));
 }
 
 export async function loadCartAction(): Promise<CartItem[]> {
-  try {
-    return (await getItems()).map((item) => ({
-      id: String(item.id),
-      product_id: String(item.product_id),
-      variant_id: item.variant_id == null ? undefined : String(item.variant_id),
-      slug: item.slug,
-      name: item.name,
-      price_egp: Number(item.unit_price),
-      image_url: item.image_url,
-      quantity: item.quantity,
-    }));
-  } catch {
-    console.error("Could not load the backend cart");
-    return [];
-  }
+  return cartItems(await customerRequest<ApiCart>("cart"));
 }
 
 export async function addCartItemAction(productId: string, slug?: string, variantId?: string): Promise<CartResult> {
+  const id = Number(productId);
+  if (!Number.isSafeInteger(id) || id <= 0) return { ok: false, messageKey: "cartProductNotFound" };
+
   try {
     let variant = variantId ? Number(variantId) : undefined;
+    if (variant !== undefined && (!Number.isSafeInteger(variant) || variant <= 0)) {
+      return { ok: false, messageKey: "cartSaveFailed" };
+    }
     if (!variant && slug) {
       const product = await getCartProduct(slug);
       if (!product || String(product.id) !== productId) return { ok: false, messageKey: "cartProductNotFound" };
@@ -53,11 +56,11 @@ export async function addCartItemAction(productId: string, slug?: string, varian
         if (!variant) return { ok: false, messageKey: "cartSaveFailed" };
       }
     }
-    await customerRequest("cart/items", {
+    const cart = await customerRequest<ApiCart>("cart/items", {
       method: "POST",
-      body: { ...(variant ? { variant_id: variant } : { product_id: Number(productId) }), quantity: 1 },
+      body: { ...(variant ? { variant_id: variant } : { product_id: id }), quantity: 1 },
     });
-    return { ok: true };
+    return { ok: true, items: cartItems(cart) };
   } catch {
     return { ok: false, messageKey: "cartSaveFailed" };
   }
@@ -65,14 +68,15 @@ export async function addCartItemAction(productId: string, slug?: string, varian
 
 async function updateItem(productId: string, remove: boolean, lineId?: string): Promise<CartResult> {
   try {
-    const item = (await getItems()).find((row) =>
+    const current = await customerRequest<ApiCart>("cart");
+    const item = current.data.items.find((row) =>
       lineId ? String(row.id) === lineId : String(row.product_id) === productId,
     );
-    if (!item) return { ok: true };
-    await customerRequest(`cart/items/${item.id}`, remove || item.quantity <= 1
+    if (!item) return { ok: true, items: cartItems(current) };
+    const cart = await customerRequest<ApiCart>(`cart/items/${item.id}`, remove || item.quantity <= 1
       ? { method: "DELETE" }
       : { method: "PATCH", body: { quantity: item.quantity - 1 } });
-    return { ok: true };
+    return { ok: true, items: cartItems(cart) };
   } catch {
     return { ok: false, messageKey: "cartRemoveFailed" };
   }

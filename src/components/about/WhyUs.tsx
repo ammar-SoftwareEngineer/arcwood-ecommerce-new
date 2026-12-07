@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useLocale } from "next-intl";
 import HeaderSection from "@/components/ui/HeaderSection";
 import WhyFeatures from "@/components/why/WhyFeatures";
 import type { WhyUsData } from "@/lib/api/why";
@@ -11,18 +10,12 @@ type WhyUsProps = {
 };
 
 export default function WhyUs({ why }: WhyUsProps) {
-  const locale = useLocale();
-  const isAr = locale === "ar";
-
   if (!why) return null;
-
-  const subtitle = isAr ? why.subtitle_ar : why.subtitle;
-  const title = isAr ? why.title_ar : why.title;
 
   const features = why.features.map((feature) => ({
     id: feature.id,
     icon: feature.icon,
-    title: isAr ? feature.title_ar : feature.title,
+    title: feature.title,
   }));
 
   return (
@@ -34,7 +27,7 @@ export default function WhyUs({ why }: WhyUsProps) {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
         >
-          <HeaderSection subtitle={subtitle ?? ""} title={title ?? ""} />
+          <HeaderSection subtitle={why.subtitle ?? ""} title={why.title ?? ""} />
         </motion.div>
 
         <WhyFeatures

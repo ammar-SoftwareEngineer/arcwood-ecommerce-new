@@ -42,6 +42,7 @@
   },
   "summary": {
     "title": "Order summary",
+    "loading": "Loading your cart…",
     "empty": "No items to checkout.",
     "backToCart": "Back to cart"
   }

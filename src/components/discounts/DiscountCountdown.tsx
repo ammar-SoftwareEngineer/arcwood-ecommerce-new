@@ -31,9 +31,12 @@ export default function DiscountCountdown({ endsAt, labels }: Props) {
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
-    setNow(Date.now());
+    const firstTick = window.setTimeout(() => setNow(Date.now()), 0);
     const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearTimeout(firstTick);
+      window.clearInterval(id);
+    };
   }, []);
 
   const { days, hours, minutes, seconds } =
@@ -49,7 +52,7 @@ export default function DiscountCountdown({ endsAt, labels }: Props) {
   ];
 
   return (
-    <div className="flex flex-wrap gap-4 sm:gap-6 md:gap-8" role="timer" aria-live="polite">
+    <div className="flex flex-wrap gap-4 sm:gap-6 md:gap-8" role="timer">
       {units.map((u, idx) => (
         <div key={`${u.label}-${idx}`} className="flex flex-col items-center gap-2">
           <div className="flex h-16 w-16 items-center justify-center rounded-0 border border-neutral-200 bg-white shadow-sm sm:h-18 sm:w-18">

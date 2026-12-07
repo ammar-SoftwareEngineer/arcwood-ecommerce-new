@@ -5,7 +5,8 @@ import { ApiError, apiRequest, type ApiData } from "./client";
 
 const guestCookie = "arcwood-guest";
 
-export type ApiUser = {
+/** Logged-in customer profile */
+export type User = {
   id: number;
   name: string;
   email: string;
@@ -13,7 +14,7 @@ export type ApiUser = {
   locale: "en" | "ar" | null;
 };
 
-export type ApiLogin = ApiData<{ token: string; user: ApiUser }>;
+export type LoginResponse = ApiData<{ token: string; user: User }>;
 
 export async function guestCredentials() {
   const store = await cookies();
@@ -49,7 +50,7 @@ export const getProfile = cache(async () => {
   const token = await getCustomerToken();
   if (!token) return null;
   try {
-    return (await apiRequest<ApiData<ApiUser>>("account/profile", { token })).data;
+    return (await apiRequest<ApiData<User>>("account/profile", { token })).data;
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return null;
     throw error;

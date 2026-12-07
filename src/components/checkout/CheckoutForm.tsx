@@ -28,6 +28,8 @@ export default function CheckoutForm() {
     register,
     handleSubmit,
     control,
+    getValues,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
@@ -41,25 +43,33 @@ export default function CheckoutForm() {
     if (!items.length) return;
     let active = true;
     const timer = setTimeout(async () => {
-      const result = await checkoutQuoteAction(city?.trim() || undefined);
-      if (active) setQuote(result);
+      const result = await checkoutQuoteAction(city?.trim() || undefined).catch(() => null);
+      if (!active) return;
+      setQuote(result);
+      const address = result?.default_address;
+      if (address && !city) {
+        if (!getValues("address")) setValue("address", address.line);
+        if (!getValues("postalCode")) setValue("postalCode", address.postal_code);
+        if (!getValues("phone")) setValue("phone", address.phone);
+        setValue("city", address.city);
+      }
     }, 350);
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [city, items]);
+  }, [city, items, getValues, setValue]);
 
   async function onSubmit(data: CheckoutFormValues) {
-    const result = await checkoutAction(data);
+    const result = await checkoutAction(data).catch(() => null);
 
-    if (!result.ok) {
-      toast.error(result.error ?? t("error"));
+    if (!result?.ok) {
+      toast.error(result?.error ?? t("error"));
       return;
     }
 
     if (result.paymentUrl) {
-      const paymentUrl = new URL(result.paymentUrl, window.location.origin);
+      const paymentUrl = new URL(result.paymentUrl, process.env.NEXT_PUBLIC_BACKEND_BASE_URL ?? window.location.origin);
       if (paymentUrl.protocol === "https:" || paymentUrl.protocol === "http:") {
         window.location.assign(paymentUrl.href);
         return;

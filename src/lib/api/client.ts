@@ -28,7 +28,11 @@ export async function apiRequest<T>(
   const baseUrl = process.env.NEXT_PUBLIC_BACKEND_BASE_URL?.trim();
   if (!baseUrl) throw new Error("NEXT_PUBLIC_BACKEND_BASE_URL is missing");
 
-  const url = new URL(path, baseUrl.replace(/\/+$/, "") + "/");
+  const base = new URL(baseUrl.replace(/\/+$/, "") + "/");
+  const url = new URL(path, base);
+  if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) {
+    throw new Error("Invalid backend API path");
+  }
   for (const [key, value] of Object.entries(query)) {
     if (value === undefined || value === "") continue;
     url.searchParams.set(key, String(value));

@@ -1,8 +1,10 @@
+import { getCmsPage } from "@/lib/api/cms";
+import { seoMetadata } from "@/lib/api/seo";
 import AboutSectionRow from "@/components/about/AboutSectionRow";
 import WhyUs from "@/components/about/WhyUs";
 import HeroPages from "@/components/layout/hero/HeroPages";
 import { getAboutSections } from "@/lib/api/about";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { getWhyUs } from "@/lib/api/why";
 export async function generateMetadata({
   params,
@@ -10,6 +12,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const cmsPage = await getCmsPage("about", locale);
+  if (cmsPage?.seo) return seoMetadata(cmsPage.seo);
   const t = await getTranslations({ locale, namespace: "metadata" });
 
   return {
@@ -20,9 +24,6 @@ export async function generateMetadata({
 
 export default async function AboutPage() {
   const sections = await getAboutSections();
- 
-  const locale = await getLocale();
-  const isAr = locale === "ar";
   const why = await getWhyUs("about");
 
   return (
@@ -34,7 +35,6 @@ export default async function AboutPage() {
             <AboutSectionRow
               key={section.id}
               sectionAbout={section}
-              isAr={isAr}
               reverse={index % 2 === 1}
             />
           ))}

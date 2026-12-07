@@ -1,30 +1,30 @@
 import { toast } from "sonner";
-import { getPathname } from "@/i18n/navigation";
 import type { WishlistResult } from "@/actions/wishlist";
-import { addWishlistWithToast, removeWishlistWithToast, type WishlistPayload } from "@/lib/wishlist/wishlist-toast";
 import type { Product } from "@/lib/api/products";
 import { productSlug, toWishlistPayload } from "@/lib/products/product";
+import { shareProduct as shareProductLink } from "@/lib/products/shareProduct";
+import {
+  addWishlistWithToast,
+  removeWishlistWithToast,
+  type WishlistPayload,
+} from "@/lib/wishlist/wishlist-toast";
 
 type ToastT = (key: string) => string;
 
+/** Share product link (native share or copy) */
 export async function shareProduct(product: Product, locale: string, toastT: ToastT) {
   const href = `/products/${product.slug ?? productSlug(product.name)}` as const;
-  const url = `${window.location.origin}${getPathname({ locale, href })}`;
 
-  try {
-    if (typeof navigator.share === "function") {
-      await navigator.share({ title: product.name, text: product.name, url });
-      return;
-    }
-    await navigator.clipboard.writeText(url);
-    toast.success(toastT("linkCopied"));
-  } catch (err) {
-    if (err instanceof Error && err.name !== "AbortError") {
-      toast.error(toastT("shareFailed"));
-    }
-  }
+  await shareProductLink({
+    locale,
+    href,
+    title: product.name,
+    onCopied: () => toast.success(toastT("linkCopied")),
+    onFailed: () => toast.error(toastT("shareFailed")),
+  });
 }
 
+/** Add or remove wishlist with toast feedback */
 export async function toggleProductWishlist(
   product: Product,
   inWishlist: boolean,
@@ -36,5 +36,6 @@ export async function toggleProductWishlist(
     await removeWishlistWithToast(removeItem, toastT, product.id);
     return;
   }
+
   await addWishlistWithToast(addItem, toastT, toWishlistPayload(product));
 }

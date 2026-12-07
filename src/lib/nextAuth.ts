@@ -2,7 +2,7 @@ import NextAuth, { AuthError, CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { ApiError, apiRequest } from "@/lib/api/client";
 import { loginSchema, registerSchema } from "@/lib/validation/auth.schema";
-import { guestCredentials, type ApiLogin } from "@/lib/api/customer";
+import { guestCredentials, type LoginResponse } from "@/lib/api/customer";
 
 export type AuthResult = { ok: true } | { ok: false; error: string };
 
@@ -43,7 +43,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!body) return null;
 
         try {
-          const { data } = await apiRequest<ApiLogin>(registering ? "auth/register" : "auth/login", {
+          const { data } = await apiRequest<LoginResponse>(registering ? "auth/register" : "auth/login", {
             method: "POST",
             body: { ...body, email: body.email.trim().toLowerCase() },
             ...await guestCredentials(),

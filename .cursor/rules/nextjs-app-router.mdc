@@ -1,0 +1,36 @@
+---
+description: Arcwood uses Next.js App Router — never Pages Router APIs
+alwaysApply: true
+---
+
+# Next.js App Router (this project)
+
+This storefront is **App Router only** (`src/app/…`). It is **not** Pages Router.
+
+Before changing routing, data fetching, or navigation, read the matching guide under:
+`node_modules/next/dist/docs/01-app/`
+
+## Do
+
+- Put routes in `src/app/[locale]/…` as `page.tsx` / `layout.tsx` / `loading.tsx` / `error.tsx`
+- Prefer **Server Components** by default; add `"use client"` only for interactivity
+- Fetch data in Server Components / Server Actions (`src/actions`)
+- Use `@/i18n/navigation` for `Link`, `useRouter`, `usePathname`, `redirect` (locale-aware)
+- Use `generateMetadata` for SEO on App Router pages
+- Keep `params` / `searchParams` as `Promise<…>` and `await` them (Next 15+)
+
+## Do not
+
+- Do **not** create a `pages/` router, `_app`, `_document`, or `getServerSideProps` / `getStaticProps` / `getInitialProps`
+- Do **not** import from `next/router`
+- Do **not** use raw `next/link` or `next/navigation` pathname/router helpers when i18n navigation exists — prefer `@/i18n/navigation`
+- Do **not** convert this app to Pages Router
+
+## Simple structure
+
+```
+src/app/[locale]/page.tsx     → route UI (server by default)
+src/components/…              → reusable UI
+src/lib/api/…                 → backend calls
+src/actions/…                 → mutations
+```

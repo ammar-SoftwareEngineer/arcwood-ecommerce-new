@@ -1,6 +1,6 @@
 "use client";
 
-/** Loads cart + wishlist from Server Actions once on mount (shared Zustand for header/cards/drawer). */
+/** Reloads shop state when the locale or customer session changes. */
 import { useSession } from "next-auth/react";
 import { useLocale } from "next-intl";
 import { useEffect } from "react";

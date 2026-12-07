@@ -2,13 +2,14 @@
 
 import { useRef } from "react";
 import { useLocale } from "next-intl";
-import { Autoplay, Navigation } from "swiper/modules";
+import { Autoplay } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Product } from "@/lib/api/products";
 import ProductCard from "./ProductCard";
 
 import "swiper/css";
 import "swiper/css/navigation";
+import type { Swiper as SwiperInstance } from "swiper";
 import { IoIosArrowRoundBack, IoIosArrowRoundForward } from "react-icons/io";
 import { motion } from "framer-motion";
 
@@ -20,8 +21,7 @@ export default function ProductGrid({
 
 }) {
   const locale = useLocale();
-  const prevButtonRef = useRef<HTMLButtonElement | null>(null);
-  const nextButtonRef = useRef<HTMLButtonElement | null>(null);
+  const swiper = useRef<SwiperInstance | null>(null);
   const loopEnabled = products.length >= 8;
 
   if (products.length === 0) return null;
@@ -32,21 +32,12 @@ export default function ProductGrid({
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.55, delay: 0.1 }} aria-label="Products slider" className="products-swiper  ">
       <Swiper
-        modules={[Autoplay, Navigation]}
+        modules={[Autoplay]}
         dir={locale === "ar" ? "rtl" : "ltr"}
         spaceBetween={40}
         slidesPerView={1}
         grabCursor
-        navigation={{
-          nextEl: nextButtonRef.current,
-          prevEl: prevButtonRef.current,
-        }}
-        onBeforeInit={(swiper) => {
-          const navigationOptions = swiper.params.navigation;
-          if (!navigationOptions || navigationOptions === true) return;
-          navigationOptions.prevEl = prevButtonRef.current;
-          navigationOptions.nextEl = nextButtonRef.current;
-        }}
+        onSwiper={(instance) => { swiper.current = instance; }}
         loop={loopEnabled}
         autoplay={{
           delay: 3500,
@@ -73,10 +64,10 @@ export default function ProductGrid({
           </SwiperSlide>
         ))}
         <div className="swiper-buttons md:block hidden ">
-          <button ref={nextButtonRef} type="button" className="swiper-button-next cursor-pointer" aria-label="Next products">
+          <button onClick={() => swiper.current?.slideNext()} type="button" className="swiper-button-next cursor-pointer" aria-label="Next products">
             {locale === "ar" ? <IoIosArrowRoundBack size={20} /> : <IoIosArrowRoundForward size={20} />}
           </button>
-          <button ref={prevButtonRef} type="button" className="swiper-button-prev cursor-pointer" aria-label="Previous products">
+          <button onClick={() => swiper.current?.slidePrev()} type="button" className="swiper-button-prev cursor-pointer" aria-label="Previous products">
             {locale === "ar" ? <IoIosArrowRoundForward size={20} /> : <IoIosArrowRoundBack size={20} />}
           </button>
         </div>

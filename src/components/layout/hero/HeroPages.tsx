@@ -1,100 +1,108 @@
 "use client";
 
 import { useMemo } from "react";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import "@/styles/layout/HeroPages.css";
 
-const LOCALES = new Set(["en", "ar"]);
-
 const formatSegment = (s: string) =>
-    s.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  s.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-type HeroPagesProps = {
-    title?: string;
+export type BreadcrumbItem = {
+  label: string;
+  href?: string;
 };
 
-export default function HeroPages({ title }: HeroPagesProps) {
-    const pathname = usePathname();
-    const t = useTranslations("hero");
+type HeroPagesProps = {
+  title?: string;
+  image?: string | null;
+  subtitle?: string | null;
+  /** When set, replaces auto breadcrumbs (Home is always first) */
+  breadcrumbs?: BreadcrumbItem[];
+};
 
-    const { pageTitle, breadcrumbs } = useMemo(() => {
-        const rawParts = pathname.replace(/\/+$/, "").split("/").filter(Boolean);
-        const locale = LOCALES.has(rawParts[0]) ? rawParts[0] : undefined;
-        const segments = rawParts.filter((s) => !LOCALES.has(s));
-        const prefix = locale ? `/${locale}` : "";
+export default function HeroPages({ title, image, subtitle, breadcrumbs: customCrumbs }: HeroPagesProps) {
+  // next-intl pathname is locale-free (App Router + i18n)
+  const pathname = usePathname();
+  const t = useTranslations("hero");
 
-        const getLabel = (seg: string) =>
-            t.has(seg) ? t(seg) : formatSegment(seg);
+  const { pageTitle, breadcrumbs } = useMemo(() => {
+    const home: BreadcrumbItem = { label: t("home"), href: "/" };
 
-        const isBlogDetail =
-            segments[0] === "blogs" && segments.length === 2;
+    if (customCrumbs?.length) {
+      return {
+        pageTitle: title?.trim() || customCrumbs.at(-1)?.label || t("home"),
+        breadcrumbs: [home, ...customCrumbs],
+      };
+    }
 
-        const breadcrumbs = isBlogDetail
-            ? [
-                  { label: t("home"), href: prefix || "/" },
-                  { label: t("blogs"), href: `${prefix}/blogs` },
-                  {
-                      label: title?.trim() || t("blog-details"),
-                      href: `${prefix}/blogs/${segments[1]}`,
-                  },
-              ]
-            : [
-                  { label: t("home"), href: prefix || "/" },
-                  ...segments.map((seg, i) => ({
-                      label:
-                          i === segments.length - 1 && title?.trim()
-                              ? title.trim()
-                              : getLabel(seg),
-                      href: `${prefix}/${segments.slice(0, i + 1).join("/")}`,
-                  })),
-              ];
+    const segments = pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+    const getLabel = (seg: string) => (t.has(seg) ? t(seg) : formatSegment(seg));
+    const isBlogDetail = segments[0] === "blogs" && segments.length === 2;
 
-        const pageTitle = isBlogDetail
-            ? title?.trim() || t("blog-details")
-            : title?.trim() ||
-              (segments.at(-1) ? getLabel(segments.at(-1)!) : t("home"));
+    const breadcrumbs = isBlogDetail
+      ? [
+          home,
+          { label: t("blogs"), href: "/blogs" },
+          { label: title?.trim() || t("blog-details") },
+        ]
+      : [
+          home,
+          ...segments.map((seg, i) => ({
+            label:
+              i === segments.length - 1 && title?.trim()
+                ? title.trim()
+                : getLabel(seg),
+            href:
+              i === segments.length - 1
+                ? undefined
+                : `/${segments.slice(0, i + 1).join("/")}`,
+          })),
+        ];
 
-        return { pageTitle, breadcrumbs };
-    }, [pathname, title, t]);
+    const pageTitle = isBlogDetail
+      ? title?.trim() || t("blog-details")
+      : title?.trim() || (segments.at(-1) ? getLabel(segments.at(-1)!) : t("home"));
 
-    return (
-        <section className="relative h-[40vh] hero-pages-section">
-            <div className="absolute inset-0 bg-black/40 flex items-center">
-                <div className="container mx-auto px-6 md:px-20 space-y-4">
+    return { pageTitle, breadcrumbs };
+  }, [pathname, title, t, customCrumbs]);
 
-                    {/* Breadcrumb */}
-                    <nav aria-label="breadcrumb">
+  return (
+    <section
+      className="hero-pages-section relative h-[40vh]"
+      style={image ? { backgroundImage: `url("${image.replace(/"/g, "\\\"")}")` } : undefined}
+    >
+      <div className="absolute inset-0 flex items-center bg-black/40">
+        <div className="container mx-auto space-y-4 px-6 md:px-20">
+          <nav className="flex" aria-label="Breadcrumb">
+            <ol className="flex w-fit items-center gap-2 border border-white/80 px-3 py-1.5 text-lg text-white/80">
+              {breadcrumbs.map((item, i) => {
+                const isLast = i === breadcrumbs.length - 1;
 
-                    </nav>
-                    <nav className="flex" aria-label="Breadcrumb">
-                        <ol className="flex items-center gap-2 text-lg text-white/80 border border-white/80 w-fit px-3 py-1.5">
-                            {breadcrumbs.map((item, i) => (
-                                <li key={`${item.href}-${i}`} className="flex items-center gap-2">
-                                    {i > 0 && <span aria-hidden>/ </span>}
-                                    <Link
-                                        href={item.href}
-                                        className={
-                                            i === breadcrumbs.length - 1
-                                                ? "text-white font-medium pointer-events-none"
-                                                : "hover:text-white transition-colors"
-                                        }
-                                        aria-current={i === breadcrumbs.length - 1 ? "page" : undefined}
-                                    >
-                                        {item.label}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ol>
-                    </nav>
-                    {/* Page Title */}
-                    <h1 className="text-white text-4xl md:text-5xl font-semibold capitalize tracking-wide">
-                        {pageTitle}
-                    </h1>
+                return (
+                  <li key={`${item.label}-${i}`} className="flex items-center gap-2">
+                    {i > 0 && <span aria-hidden>/ </span>}
+                    {isLast || !item.href ? (
+                      <span className="font-medium text-white" aria-current={isLast ? "page" : undefined}>
+                        {item.label}
+                      </span>
+                    ) : (
+                      <Link href={item.href} className="transition-colors hover:text-white">
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
 
-                </div>
-            </div>
-        </section>
-    );
+          <h1 className="text-4xl font-semibold tracking-wide text-white capitalize md:text-5xl">
+            {pageTitle}
+          </h1>
+          {subtitle ? <p className="text-lg text-white">{subtitle}</p> : null}
+        </div>
+      </div>
+    </section>
+  );
 }

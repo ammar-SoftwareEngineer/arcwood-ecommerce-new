@@ -1,17 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
-import navbarData from "@/lib/data/navbar.json";
-import siteData from "@/lib/data/site.json";
+import { usePathname } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import logo from "@public/logo/logo1.png";
+import navbarData from "@/lib/data/navbar.json";
+import type { drawerSocialOrder } from "./drawer-social";
+import type { HeaderItem, SiteContact } from "./types";
 import "@/styles/layout/Header.css";
 import DesktopHeader from "./desktop/DesktopHeader";
 import MobileHeader from "./mobile/MobileHeader";
 
-export default function Header() {
+export default function Header({ categoryItems, contact, social, announcement }: {
+  categoryItems: HeaderItem[];
+  contact: SiteContact;
+  social: Record<(typeof drawerSocialOrder)[number], string>;
+  announcement?: string | null;
+}) {
   const t = useTranslations("header");
+  const ar = useLocale() === "ar";
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
 
@@ -26,15 +33,15 @@ export default function Header() {
     href: item.href,
     label: t(item.labelKey),
   }));
-  const categoryItems = navbarData.categoryItems.map((item) => ({
-    href: item.href,
-    label: t(item.labelKey),
-  }));
 
-  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
-  const pathSegments = normalizedPath.split("/").filter(Boolean);
-  const isLocaleHome = pathSegments.length === 1 && ["en", "ar"].includes(pathSegments[0]);
-  const isHomePath = normalizedPath === "/" || isLocaleHome;
+  const menuItems = [
+    ...categoryItems,
+    { href: "/collections", label: ar ? "المجموعات" : "Collections" },
+    { href: "/compare", label: ar ? "المقارنة" : "Compare" },
+    { href: "/track-order", label: ar ? "تتبّع الطلب" : "Track order" },
+  ];
+
+  const isHomePath = (pathname.replace(/\/+$/, "") || "/") === "/";
   const isOverlayHeader = isHomePath && !isScrolled;
   const isFixedHeader = isScrolled || isOverlayHeader;
 
@@ -56,9 +63,9 @@ export default function Header() {
   return (
     <header className={`${headerPositionClass} z-10`}>
       <DesktopHeader
-        promoText={t("promoText")}
+        promoText={announcement ?? t("promoText")}
         navItems={navItems}
-        categoryItems={categoryItems}
+        categoryItems={menuItems}
         categoriesLabel={t("nav.categories")}
         mainBarClass={mainBarClass}
         topBarClass={topBarClass}
@@ -69,13 +76,13 @@ export default function Header() {
       />
       <MobileHeader
         navItems={navItems}
-        categoryItems={categoryItems}
+        categoryItems={menuItems}
         categoriesLabel={t("nav.categories")}
         mainBarClass={mobileBarClass}
         iconButtonClass={mobileIconButtonClass}
         logoSrc={logo}
-        contact={siteData.contact}
-        social={siteData.social}
+        contact={contact}
+        social={social}
       />
     </header>
   );

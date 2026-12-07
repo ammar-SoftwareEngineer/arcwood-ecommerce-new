@@ -35,7 +35,6 @@ function SidebarBlock({
       </h3>
       <ul className="space-y-4">
         {posts.map((post) => {
-          const postTitle = isAr ? post.titleAr : post.title;
           const date = formatDate(post.publishedAt, isAr);
 
           return (
@@ -48,7 +47,7 @@ function SidebarBlock({
                   <div className="relative h-16 w-20 shrink-0 overflow-hidden bg-neutral-100">
                     <Image
                       src={post.image}
-                      alt={isAr ? post.imageAltAr : post.imageAlt}
+                      alt={post.imageAlt}
                       fill
                       className="object-cover transition duration-300 group-hover:scale-105"
                       sizes="80px"
@@ -56,12 +55,12 @@ function SidebarBlock({
                   </div>
                 ) : (
                   <div className="flex h-16 w-20 shrink-0 items-center justify-center bg-neutral-100 px-1 text-center text-[10px] text-neutral-500">
-                    {postTitle}
+                    {post.title}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-sm font-medium leading-snug text-neutral-900 group-hover:text-main">
-                    {postTitle}
+                    {post.title}
                   </p>
                   {date ? (
                     <time

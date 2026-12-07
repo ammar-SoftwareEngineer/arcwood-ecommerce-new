@@ -18,10 +18,8 @@ export default function ProductDetailsGallery({ product }: { product: Product })
   const images = getProductGallery(product);
   const [index, setIndex] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
-  const [ready, setReady] = useState(false);
   const mainSrc = images[index] ?? "";
 
-  useEffect(() => setReady(true), []);
 
   useEffect(() => {
     if (!zoomOpen) return;
@@ -75,7 +73,7 @@ export default function ProductDetailsGallery({ product }: { product: Product })
           )}
         </div>
 
-        {images.length > 0 && (
+        {images.length > 1 && (
           <nav
             aria-label={tDetails("galleryThumbs")}
             className="pd-gallery-thumbs order-2 flex gap-2 overflow-x-auto pb-1 md:order-1 md:w-16 md:shrink-0 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:pb-0 lg:w-20"
@@ -98,7 +96,6 @@ export default function ProductDetailsGallery({ product }: { product: Product })
       </div>
 
       {zoomOpen &&
-        ready &&
         mainSrc &&
         createPortal(
           <div

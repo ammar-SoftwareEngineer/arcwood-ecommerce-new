@@ -18,10 +18,10 @@ export default function BlogList({
         <article key={post.id} className="col-span-12 md:col-span-4">
           <Cards
             params={{
-              title: isAr ? post.titleAr : post.title,
-              description: isAr ? post.descriptionAr : post.description,
+              title: post.title,
+              description: post.description,
               image: post.image,
-              imageAlt: isAr ? post.imageAltAr : post.imageAlt,
+              imageAlt: post.imageAlt,
               href: post.href,
               readmore,
             }}

@@ -1,3 +1,5 @@
+import { getOrders } from "@/lib/api/orders";
+import { getCustomerToken } from "@/lib/api/customer";
 import { getLocale } from "next-intl/server";
 import { CiShoppingBasket, CiLocationOn, CiHeart } from "react-icons/ci";
 import { Link } from "@/i18n/navigation";
@@ -11,7 +13,10 @@ const shortcuts = [
 ];
 
 export default async function AccountPage() {
-  const ar = (await getLocale()) === "ar";
+  const locale = await getLocale();
+  const ar = locale === "ar";
+  const token = await getCustomerToken();
+  const latest = token ? (await getOrders(token, 1)).data[0] : undefined;
   const name = (await getProfile())?.name ?? "";
 
   return (
@@ -32,6 +37,13 @@ export default async function AccountPage() {
       </div>
       <section className={panel}>
         <h2 className="text-xl font-semibold">{ar ? "أحدث طلب لك" : "Your latest order"}</h2>
+        {latest && (
+          <Link href={`/orders/${encodeURIComponent(latest.number)}`} className="my-3 flex flex-wrap justify-between gap-3 border-y border-black/10 py-3">
+            <bdi className="font-semibold">{latest.number}</bdi>
+            <span>{latest.status_label}</span>
+            <span>{new Intl.NumberFormat(locale, { style: "currency", currency: "EGP" }).format(latest.total)}</span>
+          </Link>
+        )}
         <Link href="/orders" className="text-main underline">{ar ? "عرض جميع الطلبات" : "View all orders"}</Link>
       </section>
     </div>

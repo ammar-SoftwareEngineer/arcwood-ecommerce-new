@@ -56,15 +56,19 @@ export default function Cards({ params }: { params: CardParams }) {
                     </span>
                 )}
                 <div className="space-y-3 p-5">
-                    <div> <h3 className="text-xl font-semibold text-(--primary)">{title}</h3>
-                        <p className="line-clamp-3 text-sm leading-6 text-gray-600">{description}</p>
+                    <div>
+                        <h3 className="text-xl font-semibold text-main">{title}</h3>
+                        <p className="line-clamp-3 text-sm leading-6 text-black/70">{description}</p>
                     </div>
-                    {/* Keep this as text to avoid nested anchor/link hydration issues. */}
-                    <div className="flex items-center text-base font-medium text-(--primary) transition-colors hover:text-blue-400">
-                        <div className="flex items-center my-0">
-                            <p className="my-0"> {readmore}</p>
+                    <div className="flex items-center text-base font-medium text-main transition-colors hover:opacity-80">
+                        <div className="my-0 flex items-center">
+                            <p className="my-0">{readmore}</p>
                             <p className="ms-1 my-0" aria-hidden>
-                                {locale === "ar" ? <IoIosArrowRoundBack size={20} className=" cursor-pointer transition-colors  " /> : <IoIosArrowRoundForward size={20} className=" cursor-pointer transition-colors  " />}
+                                {locale === "ar" ? (
+                                    <IoIosArrowRoundBack size={20} />
+                                ) : (
+                                    <IoIosArrowRoundForward size={20} />
+                                )}
                             </p>
                         </div>
                     </div>

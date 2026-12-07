@@ -15,9 +15,19 @@ export default function CheckoutSummary() {
   const t = useTranslations("checkout.summary");
   const tCart = useTranslations("products.cart");
   const items = useCartStore((s) => s.items);
+  const loading = useCartStore((s) => s.loading);
 
   const subtotal = cartSubtotal(items);
   const itemCount = cartItemCount(items);
+
+  if (loading) {
+    return (
+      <aside className="border border-neutral-200 bg-white p-6 shadow-sm md:p-8">
+        <h2 className="mb-4 text-xl font-semibold text-neutral-900">{t("title")}</h2>
+        <p className="text-black/60">{t("loading")}</p>
+      </aside>
+    );
+  }
 
   if (items.length === 0) {
     return (

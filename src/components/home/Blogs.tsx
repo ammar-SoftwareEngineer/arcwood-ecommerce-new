@@ -1,3 +1,4 @@
+import { getHomeSection } from "@/lib/api/cms";
 import HeaderSection from "../ui/HeaderSection";
 import ButtonMore from "../ui/ButtonMore";
 import Cards from "../ui/Cards";
@@ -6,6 +7,7 @@ import { listBlogs } from "@/lib/api/blogs";
 
 export default async function Blogs() {
   const t = await getTranslations("home");
+  const heading = await getHomeSection("blogs_heading");
   const locale = await getLocale();
   const isAr = locale === "ar";
   const { data } = await listBlogs(1);
@@ -14,16 +16,16 @@ export default async function Blogs() {
   return (
     <section className="blogs-section py-12">
       <div className="container mx-auto px-8 py-12 lg:px-6 xl:px-16">
-        <HeaderSection subtitle={t("blogs.subtitle")} title={t("blogs.title")} />
+        <HeaderSection subtitle={heading?.eyebrow ?? t("blogs.subtitle")} title={heading?.title ?? t("blogs.title")} />
         <div className="grid grid-cols-12 gap-6">
           {data.map((blog) => (
             <div key={blog.id} className="col-span-12  md:col-span-6 lg:col-span-4">
               <Cards
                 params={{
-                  title: isAr ? blog.titleAr : blog.title,
-                  description: isAr ? blog.descriptionAr : blog.description,
+                  title: blog.title,
+                  description: blog.description,
                   image: blog.image,
-                  imageAlt: isAr ? blog.imageAltAr : blog.imageAlt,
+                  imageAlt: blog.imageAlt,
                   href: blog.href,
                   readmore,
                 }}

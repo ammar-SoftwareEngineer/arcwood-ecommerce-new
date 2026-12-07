@@ -4,11 +4,11 @@ export const SORT_OPTIONS = [
   { value: "price_desc", label: "Price: High to Low", label_ar: "السعر من الأعلى" },
 ] as const;
 
-export type SortValue = typeof SORT_OPTIONS[number]["value"];
+export type SortValue = (typeof SORT_OPTIONS)[number]["value"];
 
 export type ProductQuery = Record<string, string | undefined>;
 
-/** Filter form field values */
+/** Fields the filter form edits */
 export type FilterFormValues = {
   search: string;
   material: string;
@@ -20,11 +20,12 @@ export type FilterFormValues = {
 
 const textFilters = ["material", "minPrice", "maxPrice", "search"] as const;
 
-/** Converts a query object to a search string (excludes page) */
+/** Build query string for /products (page is added by Pagination) */
 export function toQueryString(q: ProductQuery) {
   const params = new URLSearchParams();
 
   if (q.category) params.set("category", q.category);
+  if (q.collection) params.set("collection", q.collection);
   if (q.material) params.set("material", q.material);
   if (q.minPrice) params.set("minPrice", q.minPrice);
   if (q.maxPrice) params.set("maxPrice", q.maxPrice);
@@ -39,24 +40,23 @@ export function toQueryString(q: ProductQuery) {
   return params.toString();
 }
 
-/** Returns the active sort value or the default */
 export function getSort(q: ProductQuery) {
-  const found = SORT_OPTIONS.find((option) => option.value === q.sort);
-  return found?.value ?? SORT_OPTIONS[0].value;
+  return SORT_OPTIONS.find((option) => option.value === q.sort)?.value ?? SORT_OPTIONS[0].value;
 }
 
-/** Builds the products page path with active filters only */
 export function productsPath(q: ProductQuery) {
   const queryString = toQueryString(q);
   return queryString ? `/products?${queryString}` : "/products";
 }
 
-/** Clears filters but keeps the category when present */
+/** Clear form filters but keep category / collection context */
 export function clearFiltersPath(q: ProductQuery) {
-  return productsPath({ category: q.category });
+  return productsPath({
+    category: q.category,
+    collection: q.collection,
+  });
 }
 
-/** Maps URL query params to react-hook-form default values */
 export function queryToFormValues(q: ProductQuery): FilterFormValues {
   return {
     search: q.search ?? "",
@@ -68,7 +68,6 @@ export function queryToFormValues(q: ProductQuery): FilterFormValues {
   };
 }
 
-/** Empty form values used when clearing filters */
 export function emptyFilterFormValues(): FilterFormValues {
   return {
     search: "",
@@ -80,7 +79,7 @@ export function emptyFilterFormValues(): FilterFormValues {
   };
 }
 
-/** Maps form values to URL query — empty fields are omitted */
+/** Form submit → URL query (keeps category / collection / sort) */
 export function filterValuesToQuery(values: FilterFormValues, current: ProductQuery): ProductQuery {
   const next: ProductQuery = {};
 
@@ -92,6 +91,7 @@ export function filterValuesToQuery(values: FilterFormValues, current: ProductQu
   if (values.isNew) next.isNew = "true";
   if (values.bestSeller) next.bestSeller = "true";
   if (current.category) next.category = current.category;
+  if (current.collection) next.collection = current.collection;
   if (current.sort) next.sort = current.sort;
 
   return next;

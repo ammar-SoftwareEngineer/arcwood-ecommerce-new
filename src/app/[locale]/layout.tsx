@@ -1,3 +1,8 @@
+import { getSettings } from "@/lib/api/settings";
+import { getCategories } from "@/lib/api/categories";
+import { getHomeSection } from "@/lib/api/cms";
+import siteData from "@/lib/data/site.json";
+import { productsPath } from "@/lib/products/product-query";
 import logo from "../../../public/logo/logoIcon.png";
 
 import Footer from "@/components/layout/footer/Footer";
@@ -41,14 +46,21 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "metadata" });
+  const { seo } = await getSettings();
  
 
   return {
     title: {
-      default: t("title.default"),
+      default: seo?.meta_title ?? t("title.default"),
       template: `%s | ${t("title.default")}`,
     },
-    description: t("description.default"),
+    description: seo?.meta_description ?? t("description.default"),
+    robots: seo?.allow_indexing === false ? { index: false, follow: false } : undefined,
+    verification: {
+      google: seo?.google_site_verification ?? undefined,
+      other: seo?.bing_site_verification ? { "msvalidate.01": seo.bing_site_verification } : undefined,
+    },
+    openGraph: seo?.og_image_url ? { images: [seo.og_image_url] } : undefined,
    
   };
 }
@@ -64,7 +76,20 @@ export default async function LocaleLayout({ children, params }: Props) {
   }
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+  const [messages, settings, categories, announcement] = await Promise.all([
+    getMessages(), getSettings(), getCategories(), getHomeSection("announcement"),
+  ]);
+  const { store, social } = settings;
+  const categoryItems = categories.map((category) => ({
+    href: productsPath({ category: category.slug }),
+    label: category.name,
+  }));
+  const contact = {
+    email: store.email ?? siteData.contact.email,
+    address: store.showroom ?? siteData.contact.address,
+    phones: store.phone ? [store.phone] : siteData.contact.phones,
+  };
+  const whatsapp = store.whatsapp?.replace(/[^\d]/g, "").replace(/^0/, "20");
 
   return (
     <html
@@ -79,7 +104,17 @@ export default async function LocaleLayout({ children, params }: Props) {
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
             <StoreProvider>
-            <Header />
+            <Header
+              categoryItems={categoryItems}
+              contact={contact}
+              social={{
+                facebook: social.facebook ?? siteData.social.facebook,
+                instagram: social.instagram ?? siteData.social.instagram,
+                twitter: social.x ?? siteData.social.twitter,
+                whatsapp: whatsapp ? `https://wa.me/${whatsapp}` : siteData.social.whatsapp,
+              }}
+              announcement={announcement?.body ?? announcement?.title}
+            />
             {children}
             <Footer />
             </StoreProvider>

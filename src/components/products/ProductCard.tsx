@@ -54,16 +54,16 @@ export default function ProductCard({ item }: ProductCardProps) {
 
       <Link
         href={`/products/${slug}`}
-        className="flex flex-1 flex-col border border-(--primary) border-t-0"
+        className="flex flex-1 flex-col border border-main border-t-0"
       >
         {item.category ? (
-          <p className="mb-2 w-fit bg-(--primary) px-2 py-2 text-sm font-medium uppercase tracking-wide text-white">
+          <p className="mb-2 w-fit bg-main px-2 py-2 text-sm font-medium uppercase tracking-wide text-white">
             {item.category}
           </p>
         ) : null}
         <div className="mt-3 flex flex-col gap-3 px-4 pb-4">
           <h3 className="line-clamp-1 text-lg font-semibold text-neutral-900">{item.name}</h3>
-          <p className="text-main font-medium tabular-nums">{item.price_egp.toLocaleString()} EGP</p>
+          <p className="font-medium text-main tabular-nums">{item.price_egp.toLocaleString()} EGP</p>
         </div>
       </Link>
     </section>

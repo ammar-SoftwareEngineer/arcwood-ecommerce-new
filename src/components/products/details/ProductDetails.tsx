@@ -1,5 +1,7 @@
 "use client";
 
+import CompareButton from "@/components/products/CompareButton";
+
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import ProductList from "@/components/products/ProductList";
@@ -35,8 +37,8 @@ export default function ProductDetails({
   const [variantId, setVariantId] = useState(defaultVariant?.id);
   const variant = variants.find((item) => item.id === variantId);
   const reviews = product.reviews ?? [];
-  const summary = getProductShortDescription(product, isAr);
-  const description = getProductDescription(product, isAr);
+  const summary = getProductShortDescription(product);
+  const description = getProductDescription(product);
   const specs = getProductSpecs(product, t, isAr);
 
   return (
@@ -71,6 +73,7 @@ export default function ProductDetails({
             )}
 
             <ProductDetailsTrustCards product={product} />
+            <CompareButton productId={product.id} />
 
             {variants.length > 0 && (
               <label className="flex flex-col gap-2 text-sm">
@@ -133,7 +136,7 @@ export default function ProductDetails({
 
           {tab === "description" &&
             (description ? (
-              <p className="text-sm leading-relaxed text-black/80 sm:text-base">{description}</p>
+              <p className="whitespace-pre-line wrap-break-word text-sm leading-relaxed text-black/80 sm:text-base">{description}</p>
             ) : (
               <p className="text-sm text-black/50 sm:text-base">{t("descriptionEmpty")}</p>
             ))}

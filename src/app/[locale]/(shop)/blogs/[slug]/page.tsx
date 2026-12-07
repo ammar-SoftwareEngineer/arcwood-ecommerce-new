@@ -1,3 +1,5 @@
+import sanitizeHtml from "sanitize-html";
+import SeoScripts from "@/components/layout/SeoScripts";
 import BlogList from "@/components/blogs/BlogList";
 import BlogSidebar from "@/components/blogs/BlogSidebar";
 import HeroPages from "@/components/layout/hero/HeroPages";
@@ -6,6 +8,7 @@ import {
   listLatestBlogs,
 } from "@/lib/api/blogs";
 import { getLocale } from "next-intl/server";
+import { seoMetadata } from "@/lib/api/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -15,14 +18,14 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug, locale } = await params;
+  const { slug } = await params;
   const blog = await getBlogBySlug(slug);
   if (!blog) return {};
+  if (blog.seo) return seoMetadata(blog.seo);
 
-  const isAr = locale === "ar";
   return {
-    title: isAr ? blog.titleAr : blog.title,
-    description: isAr ? blog.descriptionAr : blog.description,
+    title: blog.title,
+    description: blog.description,
   };
 }
 
@@ -33,9 +36,7 @@ export default async function BlogDetailsPage({ params }: Props) {
 
   const locale = await getLocale();
   const isAr = locale === "ar";
-  const title = isAr ? blog.titleAr : blog.title;
-  const html = isAr ? blog.contentAr || blog.content : blog.content;
-  const description = isAr ? blog.descriptionAr : blog.description;
+  const html = sanitizeHtml(blog.content);
   const readmore = isAr ? "اقرأ المزيد" : "Read more";
 
   const latest = await listLatestBlogs(blog.id, 12);
@@ -53,7 +54,8 @@ export default async function BlogDetailsPage({ params }: Props) {
 
   return (
     <div>
-      <HeroPages title={title} />
+      <SeoScripts seo={blog.seo} />
+      <HeroPages title={blog.title} />
       <section className="blogs-section py-12 md:py-20">
         <div className="container mx-auto px-8 lg:px-6 xl:px-16">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
@@ -62,7 +64,7 @@ export default async function BlogDetailsPage({ params }: Props) {
                 <div className="relative aspect-video w-full overflow-hidden bg-neutral-100">
                   <Image
                     src={blog.image}
-                    alt={isAr ? blog.imageAltAr : blog.imageAlt}
+                    alt={blog.imageAlt}
                     fill
                     priority
                     className="object-cover"
@@ -77,7 +79,7 @@ export default async function BlogDetailsPage({ params }: Props) {
                     {blog.category}
                   </p>
                 ) : null}
-                <h2 className="text-2xl font-semibold text-main md:text-3xl">{title}</h2>
+                <h2 className="text-2xl font-semibold text-main md:text-3xl">{blog.title}</h2>
                 <p className="text-sm text-black/50">
                   {blog.author}
                   {publishedLabel ? ` · ${publishedLabel}` : null}
@@ -90,7 +92,7 @@ export default async function BlogDetailsPage({ params }: Props) {
                   dangerouslySetInnerHTML={{ __html: html }}
                 />
               ) : (
-                <p className="leading-relaxed text-black/80">{description}</p>
+                <p className="leading-relaxed text-black/80">{blog.description}</p>
               )}
             </article>
 

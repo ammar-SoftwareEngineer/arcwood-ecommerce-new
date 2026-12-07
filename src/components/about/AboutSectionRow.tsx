@@ -5,13 +5,13 @@ import type { AboutSection } from "@/lib/api/about";
 import Image from "next/image";
 import { motion } from "framer-motion";
 
-
-
-export default function AboutSectionRow({ sectionAbout ,reverse ,isAr}: { sectionAbout: AboutSection, reverse: boolean, isAr: boolean }) {
-  const subtitle = isAr ? sectionAbout.badge_ar : sectionAbout.badge;
-  const title = isAr ? sectionAbout.title_ar : sectionAbout.title;
-  const description = isAr ? sectionAbout.description_ar : sectionAbout.description;
-  const imageAlt = isAr ? sectionAbout.image_alt_ar : sectionAbout.image_alt;
+export default function AboutSectionRow({
+  sectionAbout,
+  reverse,
+}: {
+  sectionAbout: AboutSection;
+  reverse: boolean;
+}) {
   return (
     <div
       className={`grid grid-cols-12 items-center gap-8 lg:gap-12 ${
@@ -20,8 +20,8 @@ export default function AboutSectionRow({ sectionAbout ,reverse ,isAr}: { sectio
     >
       <div className="col-span-12 lg:col-span-6">
         <HeaderSection
-          subtitle={subtitle}
-          title={title}
+          subtitle={sectionAbout.badge}
+          title={sectionAbout.title}
           className={reverse ? "about-header px-4 pt-4" : "about-header"}
         />
         <motion.div
@@ -35,7 +35,7 @@ export default function AboutSectionRow({ sectionAbout ,reverse ,isAr}: { sectio
               reverse ? "px-8" : ""
             }`}
           >
-            {description}
+            {sectionAbout.description}
           </p>
         </motion.div>
       </div>
@@ -51,7 +51,7 @@ export default function AboutSectionRow({ sectionAbout ,reverse ,isAr}: { sectio
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-0 shadow-md">
               <Image
                 src={sectionAbout.image ?? ""}
-                alt={imageAlt}
+                alt={sectionAbout.image_alt}
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"

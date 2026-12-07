@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import CartSkeleton from "@/components/cart/CartSkeleton";
 import { useCartStore } from "@/store/cartStore";
-import { formatEgp, cartItemCount, cartSubtotal } from "../../lib/cart/utils";
+import { formatEgp, cartItemCount, cartSubtotal } from "@/lib/cart/utils";
 import CartLineItem from "./CartLineItem";
 
 const th = "border-b border-black/10 px-4 py-3 text-start text-sm font-semibold uppercase tracking-wide text-black/70";

@@ -1,9 +1,10 @@
+import { getCategories } from "@/lib/api/categories";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getSettings } from "@/lib/api/settings";
 import siteData from "@/lib/data/site.json";
-import navbarData from "@/lib/data/navbar.json";
-import { slugify, telEgyptHref } from "@/lib/utils";
+import { productsPath } from "@/lib/products/product-query";
+import { telEgyptHref } from "@/lib/utils";
 import { footerQuickLinks, footerSocialOrder } from "./footer-links";
 import { FaCcAmex, FaCcMastercard, FaCcPaypal, FaCcVisa, FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
 import Image from "next/image";
@@ -19,12 +20,11 @@ const footerSocialIcons = {
 
 export default async function Footer() {
   const t = await getTranslations("footer");
-  const tNav = await getTranslations("header");
   const locale = await getLocale();
   const year = new Date().getFullYear();
 
-  const brandLabel = locale === "ar" ? siteData.branding.nameAr : siteData.branding.name;
   const { brand, store, social: backendSocial } = await getSettings();
+  const brandLabel = brand.name || (locale === "ar" ? siteData.branding.nameAr : siteData.branding.name);
   const contact = {
     ...siteData.contact,
     phones: store.phone ? [store.phone] : siteData.contact.phones,
@@ -33,9 +33,9 @@ export default async function Footer() {
   };
   const social = siteData.social as Record<(typeof footerSocialOrder)[number], string>;
 
-  const categoryItems = navbarData.categoryItems.slice(1, 6).map((item) => ({
-    href: item.href,
-    label: tNav(item.labelKey),
+  const categoryItems = (await getCategories()).slice(0, 5).map((item) => ({
+    href: productsPath({ category: item.slug }),
+    label: item.name,
   }));
 
   return (

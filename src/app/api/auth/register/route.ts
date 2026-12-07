@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ApiError, apiErrorMessage, apiRequest } from "@/lib/api/client";
-import type { ApiLogin } from "@/lib/api/customer";
+import type { LoginResponse } from "@/lib/api/customer";
 import { registerSchema } from "@/lib/validation/auth.schema";
 
 export async function POST(req: Request) {
@@ -12,7 +12,7 @@ export async function POST(req: Request) {
 
   const { name, email, password } = parsed.data;
   try {
-    const { data } = await apiRequest<ApiLogin>("auth/register", {
+    const { data } = await apiRequest<LoginResponse>("auth/register", {
       method: "POST",
       body: { name: name.trim(), email: email.trim().toLowerCase(), password, password_confirmation: password },
     });
