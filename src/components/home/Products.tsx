@@ -10,7 +10,7 @@ export default async function Products() {
   const [t, heading, { products }] = await Promise.all([
     getTranslations("home"),
     getHomeSection("new_arrivals_heading"),
-    getProducts({ limit: 8, isNew: true }),
+    getProducts({ limit: 8, featured: true }),
   ]);
 
   if (products.length === 0) return null;

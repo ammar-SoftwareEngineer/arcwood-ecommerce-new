@@ -1,19 +1,8 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
-import {
-  clearFiltersPath,
-  emptyFilterFormValues,
-  filterValuesToQuery,
-  productsPath,
-  queryToFormValues,
-  toQueryString,
-  type FilterFormValues,
-  type ProductQuery,
-} from "@/lib/products/product-query";
+import { productsPath, toQueryString, type ProductQuery } from "@/lib/products/product-query";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
 import { CiFilter } from "react-icons/ci";
 
 const inputClass =
@@ -22,63 +11,87 @@ const inputClass =
 type Props = {
   q: ProductQuery;
   show: "mobile" | "desktop";
+  materials?: string[];
 };
 
-/** Product filters — sidebar on desktop, dropdown on mobile */
-export default function ProductFilters({ q, show }: Props) {
+export default function ProductFilters({ q, show, materials = [] }: Props) {
   const t = useTranslations("products.filters");
   const router = useRouter();
-  const queryKey = toQueryString(q);
 
-  const { register, handleSubmit, reset } = useForm<FilterFormValues>({
-    defaultValues: queryToFormValues(q),
-  });
+  function applyFilters(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const next: ProductQuery = {
+      category: q.category,
+      collection: q.collection,
+      sort: q.sort,
+    };
 
-  // Sync form when URL filters change
-  useEffect(() => {
-    reset(queryToFormValues(q));
-  }, [queryKey, q, reset]);
+    for (const key of ["search", "material", "min", "max"] as const) {
+      const value = String(data.get(key) ?? "").trim();
+      if (value) next[key] = value;
+    }
+
+    if (data.get("featured")) next.featured = "1";
+    if (data.get("best_seller")) next.best_seller = "1";
+
+    router.push(productsPath(next));
+  }
 
   const form = (
     <form
-      onSubmit={handleSubmit((values) =>
-        router.push(productsPath(filterValuesToQuery(values, q)))
-      )}
+      key={toQueryString(q)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        applyFilters(event.currentTarget);
+      }}
       className="flex w-full flex-col gap-4"
     >
       <div>
         <label className="mb-1 block text-base">{t("search")}</label>
         <input
+          name="search"
           type="search"
+          defaultValue={q.search ?? ""}
           placeholder={t("searchPlaceholder")}
           className={inputClass}
-          {...register("search")}
         />
       </div>
 
       <div>
         <label className="mb-1 block text-base">{t("material")}</label>
-        <input type="text" placeholder={t("material")} className={inputClass} {...register("material")} />
+        <select name="material" defaultValue={q.material ?? ""} className={inputClass}>
+          <option value="">{t("allMaterials")}</option>
+          {materials.map((material) => (
+            <option key={material} value={material}>
+              {material}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="mb-1 block text-base">{t("minPrice")}</label>
-          <input type="text" className={inputClass} {...register("minPrice")} />
+          <input name="min" type="text" defaultValue={q.min ?? ""} className={inputClass} />
         </div>
         <div>
           <label className="mb-1 block text-base">{t("maxPrice")}</label>
-          <input type="text" className={inputClass} {...register("maxPrice")} />
+          <input name="max" type="text" defaultValue={q.max ?? ""} className={inputClass} />
         </div>
       </div>
 
       <label className="flex items-center gap-2 text-base">
-        <input type="checkbox" {...register("isNew")} />
-        {t("isNew")}
+        <input name="featured" type="checkbox" value="1" defaultChecked={q.featured === "1"} />
+        {t("featured")}
       </label>
 
       <label className="flex items-center gap-2 text-base">
-        <input type="checkbox" {...register("bestSeller")} />
+        <input
+          name="best_seller"
+          type="checkbox"
+          value="1"
+          defaultChecked={q.best_seller === "1"}
+        />
         {t("bestSeller")}
       </label>
 
@@ -88,10 +101,9 @@ export default function ProductFilters({ q, show }: Props) {
 
       <button
         type="button"
-        onClick={() => {
-          reset(emptyFilterFormValues());
-          router.push(clearFiltersPath(q));
-        }}
+        onClick={() =>
+          router.push(productsPath({ category: q.category, collection: q.collection }))
+        }
         className="cursor-pointer text-center text-base text-neutral-600 underline"
       >
         {t("clear")}
@@ -102,7 +114,7 @@ export default function ProductFilters({ q, show }: Props) {
   if (show === "mobile") {
     return (
       <div className="relative min-w-0 flex-1 lg:hidden">
-        <details className="group h-full w-full rounded-0 border border-black/10 bg-white">
+        <details className="group h-full w-full border border-black/10 bg-white">
           <summary className="cta flex h-11 min-h-11 w-full cursor-pointer list-none items-center justify-center gap-2 px-3 text-base font-medium [&::-webkit-details-marker]:hidden">
             <CiFilter className="mr-2 inline-block" size={20} />
             {t("open")}

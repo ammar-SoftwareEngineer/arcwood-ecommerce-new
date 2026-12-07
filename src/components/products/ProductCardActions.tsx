@@ -80,7 +80,7 @@ function ProductQuickView({
             </div>
 
             <div className="flex flex-col gap-4">
-              {product.is_new && (
+              {product.is_featured && (
                 <span className="quick-view-badge w-fit text-xs font-medium uppercase text-white">{t("new")}</span>
               )}
               {product.category && (

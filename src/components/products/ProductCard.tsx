@@ -23,7 +23,7 @@ export default function ProductCard({ item }: ProductCardProps) {
     <section className="group relative z-0 flex h-full flex-col overflow-hidden rounded-0 bg-white transition-shadow hover:shadow-md">
       <div className="relative z-0 aspect-square overflow-hidden bg-neutral-50">
         <Link href={`/products/${slug}`} className="absolute inset-0 z-0">
-          {item.is_new ? (
+          {item.is_featured ? (
             <div className="absolute top-2 z-10">
               <Badge label={t("new")} />
             </div>

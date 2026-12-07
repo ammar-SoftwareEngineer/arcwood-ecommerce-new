@@ -43,7 +43,7 @@ export function toWishlistPayload(product: Product): Omit<WishlistItem, "id"> {
     image_url: product.image_url,
     category: product.category,
     category_id: product.category_id,
-    is_new: product.is_new,
+    is_featured: product.is_featured,
     is_best_seller: product.is_best_seller,
     created_at: product.created_at,
   };

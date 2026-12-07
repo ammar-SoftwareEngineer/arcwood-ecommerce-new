@@ -123,7 +123,7 @@
     "minPrice": "Min",
     "maxPrice": "Max",
     "flags": "Product flags",
-    "isNew": "New arrivals",
+    "featured": "Featured",
     "bestSeller": "Best sellers",
     "category": "Category",
     "apply": "Apply filters",

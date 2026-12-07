@@ -18,7 +18,7 @@ export type WishlistItem = {
   slug?: string;
   category?: string | null;
   category_id?: string | null;
-  is_new?: boolean;
+  is_featured?: boolean;
   is_best_seller?: boolean;
   created_at?: string;
 };

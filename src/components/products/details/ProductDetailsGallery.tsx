@@ -43,7 +43,7 @@ export default function ProductDetailsGallery({ product }: { product: Product })
     <>
       <div className="flex flex-col gap-4 md:flex-row md:items-stretch md:gap-4">
         <div className="relative mx-auto aspect-square w-full  overflow-hidden bg-neutral-50 md:order-2 ">
-          {product.is_new && (
+          {product.is_featured && (
             <span className="badge-products absolute inset-s-3 top-3 z-10">{t("new")}</span>
           )}
           {product.is_best_seller && (

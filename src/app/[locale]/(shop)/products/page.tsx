@@ -6,7 +6,7 @@ import Pagination from "@/components/ui/Pagination";
 import { getCategories } from "@/lib/api/categories";
 import { getCollections } from "@/lib/api/catalog-groups";
 import { getProducts } from "@/lib/api/products";
-import { getSort, toQueryString } from "@/lib/products/product-query";
+import { getSort, productsApiQuery, toQueryString } from "@/lib/products/product-query";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
@@ -49,19 +49,8 @@ export default async function ProductsPage({ searchParams }: Props) {
   const page = Number(q.page) || 1;
   const query = toQueryString(q);
 
-  const [{ products, totalPages }, categories, collections] = await Promise.all([
-    getProducts({
-      page,
-      category: q.category,
-      collection: q.collection,
-      material: q.material,
-      minPrice: q.minPrice ? Number(q.minPrice) : undefined,
-      maxPrice: q.maxPrice ? Number(q.maxPrice) : undefined,
-      isNew: q.isNew === "true",
-      bestSeller: q.bestSeller === "true",
-      search: q.search,
-      sort: getSort(q),
-    }),
+  const [{ products, totalPages, materials }, categories, collections] = await Promise.all([
+    getProducts({ page, ...productsApiQuery(q) }),
     q.category ? getCategories() : Promise.resolve([]),
     q.collection ? getCollections() : Promise.resolve([]),
   ]);
@@ -102,12 +91,12 @@ export default async function ProductsPage({ searchParams }: Props) {
       <div className="container mx-auto px-4 py-8 sm:px-6 md:py-12 lg:px-8 xl:px-16">
         <div className="grid w-full grid-cols-12 gap-6 lg:gap-10">
           <div className="col-span-12 hidden md:col-span-4 lg:block xl:col-span-3">
-            <ProductFilters q={q} show="desktop" />
+            <ProductFilters q={q} show="desktop" materials={materials} />
           </div>
 
           <div className="col-span-12 lg:col-span-8 xl:col-span-9">
             <div className="mb-6 flex flex-row items-stretch gap-3 lg:justify-between">
-              <ProductFilters q={q} show="mobile" />
+              <ProductFilters q={q} show="mobile" materials={materials} />
               <SortSelect sort={getSort(q)} query={query} />
             </div>
 

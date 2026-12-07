@@ -24,7 +24,7 @@ export type Product = {
   price_excludes_vat?: boolean | null;
   price_excludes_transport?: boolean | null;
   supply_days?: number | null;
-  is_new: boolean;
+  is_featured: boolean;
   is_best_seller: boolean;
   created_at: string;
   variant_id?: string;
@@ -50,7 +50,7 @@ export type ApiProduct = {
   material: string | null;
   description?: string | null;
   short_description?: string | null;
-  is_new?: boolean;
+  is_featured?: boolean;
   is_best_seller: boolean;
   created_at: string;
   has_variants: boolean;
@@ -107,7 +107,7 @@ export function mapProduct(row: ApiProduct): Product {
     short_description: row.short_description,
     material: row.material,
     code: row.sku,
-    is_new: Boolean(row.is_new),
+    is_featured: Boolean(row.is_featured),
     is_best_seller: row.is_best_seller,
     created_at: row.created_at,
     variants: row.variants,
@@ -122,36 +122,40 @@ export type GetProductsOptions = {
   category?: string;
   collection?: string;
   material?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  isNew?: boolean;
-  bestSeller?: boolean;
+  min?: number;
+  max?: number;
+  featured?: boolean;
+  best_seller?: boolean;
   search?: string;
   sort?: SortValue;
 };
 
 export async function getProducts(options: GetProductsOptions = {}) {
   const limit = Math.min(48, Math.max(1, options.limit ?? 9));
-  const { data, meta } = await apiRequest<ApiPage<ApiProduct>>("products", {
+  const response = await apiRequest<
+    ApiPage<ApiProduct> & { filters?: { materials?: string[] } }
+  >("products", {
     query: {
       page: Math.max(1, options.page ?? 1),
       per_page: limit,
       category: options.category,
       collection: options.collection,
       material: options.material,
-      min: options.minPrice,
-      max: options.maxPrice,
+      min: options.min,
+      max: options.max,
       search: options.search,
-      sort: (options.sort ?? "newest").replace("_", "-"),
-      featured: options.isNew ? 1 : undefined,
-      best_seller: options.bestSeller ? 1 : undefined,
+      sort: options.sort,
+      featured: options.featured ? 1 : undefined,
+      best_seller: options.best_seller ? 1 : undefined,
     },
   });
+
   return {
-    products: data.map((product) => mapProduct(product)),
-    totalPages: meta.last_page,
-    totalCount: meta.total,
-    limit: meta.per_page,
+    products: response.data.map(mapProduct),
+    totalPages: response.meta.last_page,
+    totalCount: response.meta.total,
+    limit: response.meta.per_page,
+    materials: response.filters?.materials ?? [],
   };
 }
 

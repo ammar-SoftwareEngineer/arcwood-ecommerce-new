@@ -8,7 +8,7 @@ type PaginationProps = {
   basePath: string;
   className?: string;
   pageParam?: string;
-  /** e.g. `material=wood&isNew=true` — page number is added automatically */
+  /** e.g. `material=wood&featured=1` — page number is added automatically */
   filterQuery?: string;
   /** next-intl namespace for labels, e.g. "home.products.pagination" */
   labelsNamespace?: string;

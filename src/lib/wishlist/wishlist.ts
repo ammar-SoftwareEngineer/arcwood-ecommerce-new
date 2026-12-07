@@ -13,7 +13,7 @@ export function wishlistItemToProduct(item: WishlistItem): Product {
     category_id: item.category_id ?? null,
     price_egp: item.price_egp,
     image_url: item.image_url,
-    is_new: item.is_new ?? false,
+    is_featured: item.is_featured ?? false,
     is_best_seller: item.is_best_seller ?? false,
     created_at: item.created_at ?? "",
   };
