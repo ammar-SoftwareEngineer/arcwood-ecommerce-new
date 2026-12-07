@@ -104,11 +104,11 @@ export default function HeroSection({ apiSlides }: { apiSlides: { image: string 
   }, [clearTimers]);
 
   return (
-    <section className={styles.wrapper + " h-[60vh] md:h-screen "}>
+    <section dir="ltr" className={styles.wrapper + " h-[60vh] md:h-screen "}>
       <div className={styles.bg} style={{ backgroundImage: `url(${bgImage})` }} />
 
       {blinds.length > 0 && (
-        <div className={styles.blindsContainer}>
+        <div className={styles.blindsContainer} dir="ltr">
           {blinds.map((blind, i) => (
             <div
               key={`${blind.image}-${i}`}

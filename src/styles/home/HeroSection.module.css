@@ -4,6 +4,8 @@
   width: 100%;
   overflow: hidden;
   background: #000;
+  /* Keep blind wipe identical in AR/EN (page dir=rtl would reverse flex) */
+  direction: ltr;
 }
 
 /* Accessible SR-only live region */
@@ -36,6 +38,8 @@
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: row;
+  direction: ltr;
   z-index: 2;
   pointer-events: none;
   contain: layout paint;
@@ -51,6 +55,14 @@
   transform-origin: left center;
   opacity: 0;
   will-change: transform, opacity;
+}
+
+.blindFromNext {
+  transform-origin: left center;
+}
+
+.blindFromPrev {
+  transform-origin: right center;
 }
 
 /* ── CSS-native stagger via nth-child (replaces all JS stagger timers) ── */
