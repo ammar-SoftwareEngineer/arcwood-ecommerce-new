@@ -3,16 +3,27 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-/** Lightweight scroll reveal — toggles `.is-inview` on `.reveal` elements. */
+/** Scroll reveal — adds `.is-inview` then clears animation so hover transforms stay free. */
 export default function RevealOnScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mark = (el: Element) => el.classList.add("is-inview");
+    const mark = (el: Element) => {
+      el.classList.add("is-inview");
+      const clearAnim = (event: Event) => {
+        if (event.target !== el) return;
+        (el as HTMLElement).style.animation = "none";
+        el.removeEventListener("animationend", clearAnim);
+      };
+      el.addEventListener("animationend", clearAnim);
+    };
 
     if (reduce) {
-      document.querySelectorAll(".reveal").forEach(mark);
+      document.querySelectorAll(".reveal").forEach((el) => {
+        el.classList.add("is-inview");
+        (el as HTMLElement).style.animation = "none";
+      });
       return;
     }
 
