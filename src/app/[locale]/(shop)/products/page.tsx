@@ -4,7 +4,7 @@ import ProductList from "@/components/products/ProductList";
 import SortSelect from "@/components/products/SortSelect";
 import Pagination from "@/components/ui/Pagination";
 import { getCategories } from "@/lib/api/categories";
-import { getCollections } from "@/lib/api/catalog-groups";
+import { getCollections } from "@/lib/api/collections";
 import { getProducts } from "@/lib/api/products";
 import { getSort, productsApiQuery, toQueryString } from "@/lib/products/product-query";
 import { getTranslations } from "next-intl/server";
@@ -86,7 +86,7 @@ export default async function ProductsPage({ searchParams }: Props) {
   const pageTitle = category?.name ?? collection?.name;
 
   return (
-    <section className="space-y-6 bg-gray-100">
+    <section className="space-y-6 ">
       <HeroPages title={pageTitle} breadcrumbs={breadcrumbs} />
       <div className="container mx-auto px-4 py-8 sm:px-6 md:py-12 lg:px-8 xl:px-16">
         <div className="grid w-full grid-cols-12 gap-6 lg:gap-10">

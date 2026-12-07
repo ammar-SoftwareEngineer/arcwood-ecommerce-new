@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import HeaderSection from "@/components/ui/HeaderSection";
 import WhyFeatures from "@/components/why/WhyFeatures";
-import type { WhyUsData } from "@/lib/api/why";
+import type { WhyUsData } from "@/lib/api/cms";
 
 type WhyUsProps = {
   why: WhyUsData | null;

@@ -1,14 +1,14 @@
 import { apiRequest, type ApiData } from "./client";
 
-export type CatalogGroup = {
+export type Collection = {
   id: number;
   name: string;
   slug: string;
   description?: string | null;
   image_url?: string | null;
-  children?: CatalogGroup[];
+  children?: Collection[];
 };
 
 export async function getCollections() {
-  return (await apiRequest<ApiData<CatalogGroup[]>>("collections")).data;
+  return (await apiRequest<ApiData<Collection[]>>("collections")).data;
 }

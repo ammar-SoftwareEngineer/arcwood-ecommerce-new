@@ -56,3 +56,19 @@ export const getProfile = cache(async () => {
     throw error;
   }
 });
+
+export type Address = {
+  id: number;
+  label: string | null;
+  phone: string;
+  line: string;
+  city: string;
+  postal_code: string;
+  is_default: boolean;
+};
+
+export async function getAddresses() {
+  const token = await getCustomerToken();
+  if (!token) return null;
+  return (await apiRequest<ApiData<Address[]>>("account/addresses", { token })).data;
+}

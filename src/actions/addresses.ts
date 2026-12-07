@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { apiRequest, type ApiData } from "@/lib/api/client";
-import { getCustomerToken } from "@/lib/api/customer";
+import { getCustomerToken, type Address } from "@/lib/api/customer";
+
+export type { Address };
 
 const schema = z.object({
   label: z.string().trim().max(100),
@@ -14,7 +16,6 @@ const schema = z.object({
   is_default: z.boolean(),
 });
 type AddressInput = z.infer<typeof schema>;
-export type Address = Omit<AddressInput, "label"> & { id: number; label: string | null };
 
 export async function saveAddress(id: number | null, input: AddressInput) {
   if (id !== null && (!Number.isSafeInteger(id) || id < 1)) return null;

@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 
 import type { Product } from "@/lib/api/products";
@@ -11,10 +13,7 @@ type ProductCardProps = {
   item: Product;
 };
 
-/**
- * Product tile (Server Component): image + link + footer.
- * Cart/wishlist/quick-view live in ProductCardActions (client) because they use Zustand.
- */
+/** Product tile. Actions (cart/wishlist/quick-view) need client state. */
 export default function ProductCard({ item }: ProductCardProps) {
   const t = useTranslations("products");
   const slug = item.slug ?? productSlug(item.name);

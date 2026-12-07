@@ -2,7 +2,7 @@ import ButtonMore from "@/components/ui/ButtonMore";
 import HeaderSection from "@/components/ui/HeaderSection";
 import WhyFeatures from "@/components/why/WhyFeatures";
 import WhyOverlappingImages from "@/components/why/WhyOverlappingImages";
-import { getWhyUs } from "@/lib/api/why";
+import { getWhyUs } from "@/lib/api/cms";
 
 export default async function Why() {
   const why = await getWhyUs();

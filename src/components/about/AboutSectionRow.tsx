@@ -1,7 +1,7 @@
 "use client";
 
 import HeaderSection from "@/components/ui/HeaderSection";
-import type { AboutSection } from "@/lib/api/about";
+import type { AboutSection } from "@/lib/api/cms";
 import Image from "next/image";
 import { motion } from "framer-motion";
 

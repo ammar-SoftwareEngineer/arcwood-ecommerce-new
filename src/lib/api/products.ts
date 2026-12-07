@@ -26,6 +26,8 @@ export type Product = {
   supply_days?: number | null;
   is_featured: boolean;
   is_best_seller: boolean;
+  has_variants?: boolean;
+  default_variant_id?: number | null;
   created_at: string;
   variant_id?: string;
   variants?: ProductVariant[];
@@ -35,10 +37,10 @@ export type Product = {
 
 type ProductVariant = { id: number; is_default: boolean; stock: number; label: string; price: number };
 type ProductReview = { id: number; author_name: string; rating: number; body: string | null };
-
 type ApiImage = string | { url?: string | null; src?: string | null; path?: string | null } | null;
 
-export type ApiProduct = {
+/** Wire shape from the backend — keep private; app code uses Product */
+type ApiProduct = {
   id: number;
   name: string;
   slug: string;
@@ -60,7 +62,6 @@ export type ApiProduct = {
   seo?: Seo;
 };
 
-/** Resolve absolute image URLs from API strings/objects (relative paths included). */
 function resolveImageUrl(value: ApiImage): string | null {
   if (!value) return null;
 
@@ -90,7 +91,7 @@ function mapGalleryImages(gallery: ApiImage[] | null | undefined): string[] | nu
   return urls.length ? urls : null;
 }
 
-export function mapProduct(row: ApiProduct): Product {
+function mapProduct(row: ApiProduct): Product {
   const image_url =
     resolveImageUrl(row.images?.main ?? null) ?? resolveImageUrl(row.image) ?? null;
 
@@ -109,11 +110,18 @@ export function mapProduct(row: ApiProduct): Product {
     code: row.sku,
     is_featured: Boolean(row.is_featured),
     is_best_seller: row.is_best_seller,
+    has_variants: row.has_variants,
+    default_variant_id: row.default_variant_id,
     created_at: row.created_at,
     variants: row.variants,
     reviews: row.reviews,
     seo: row.seo,
   };
+}
+
+/** Map raw API product rows (wishlist/compare/home) → UI Product[] */
+export function mapProducts(rows: unknown[]): Product[] {
+  return (rows as ApiProduct[]).map(mapProduct);
 }
 
 export type GetProductsOptions = {
@@ -160,7 +168,11 @@ export async function getProducts(options: GetProductsOptions = {}) {
 }
 
 const getProductDetail = cache((slug: string) =>
-  apiOrNull(apiRequest<ApiData<ApiProduct> & { related: ApiProduct[] }>(`products/${encodeURIComponent(slug)}`)),
+  apiOrNull(
+    apiRequest<ApiData<ApiProduct> & { related: ApiProduct[] }>(
+      `products/${encodeURIComponent(slug)}`,
+    ),
+  ),
 );
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
@@ -171,9 +183,9 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 export async function getRelatedProducts(product: Product, limit = 12): Promise<Product[]> {
   if (!product.slug) return [];
   const response = await getProductDetail(product.slug);
-  return (response?.related ?? []).slice(0, limit).map((row) => mapProduct(row));
+  return (response?.related ?? []).slice(0, limit).map(mapProduct);
 }
 
-export async function getCartProduct(slug: string) {
-  return (await getProductDetail(slug))?.data ?? null;
+export async function getCartProduct(slug: string): Promise<Product | null> {
+  return getProductBySlug(slug);
 }

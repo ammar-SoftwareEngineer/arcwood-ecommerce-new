@@ -2,7 +2,7 @@ import Image from "next/image";
 import { getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import HeroPages from "@/components/layout/hero/HeroPages";
-import { getCollections } from "@/lib/api/catalog-groups";
+import { getCollections } from "@/lib/api/collections";
 import { productsPath } from "@/lib/products/product-query";
 
 export default async function CollectionsPage() {

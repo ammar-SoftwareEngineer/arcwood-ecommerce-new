@@ -93,8 +93,7 @@ function ProductQuickView({
               </Link>
               <ProductPurchaseBar
                 product={product}
-                className="mt-auto flex flex-col gap-2 pt-2 sm:flex-row sm:flex-wrap sm:items-center"
-                stepperClassName="w-full flex-1 justify-center gap-3 px-2 py-1.5"
+                className="mt-auto flex flex-wrap items-center gap-2 pt-2"
               />
             </div>
           </div>
@@ -131,14 +130,14 @@ export default function ProductCardActions({ product }: { product: Product }) {
       <div className="pointer-events-auto flex gap-2 opacity-100 transition-all duration-300 md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">
         <button
           type="button"
-          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center bg-white shadow-md hover:bg-main hover:text-white"
+          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center bg-white text-(--primary) shadow-md transition-colors hover:bg-(--primary) hover:text-white"
           aria-label={t("quickView.title")}
           onClick={(e) => {
             stopLink(e);
             setQuickOpen(true);
           }}
         >
-          <HiOutlineEye size={22} />
+          <HiOutlineEye size={22} className="size-[22px]" />
         </button>
 
         {cartQty > 0 ? (
@@ -163,31 +162,31 @@ export default function ProductCardActions({ product }: { product: Product }) {
         ) : (
           <button
             type="button"
-            className="inline-flex h-10 cursor-pointer items-center bg-white px-3 shadow-md hover:bg-main hover:text-white"
+            className="inline-flex h-10 cursor-pointer items-center bg-white px-3 text-(--primary) shadow-md transition-colors hover:bg-(--primary) hover:text-white"
             aria-label={t("addToCart")}
             onClick={(e) => {
               stopLink(e);
               void addToCartWithToast(addItem, toastT, cartPayload, cartQty);
             }}
           >
-            <CiShop size={22} />
+            <CiShop size={22} className="size-[22px]" />
           </button>
         )}
 
         <button
           type="button"
-          className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center shadow-md ${
-            inWishlist
-              ? "bg-white text-main"
-              : "bg-white text-main hover:bg-main hover:text-white"
-          }`}
+          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center bg-white text-(--primary) shadow-md transition-colors hover:bg-(--primary) hover:text-white"
           aria-pressed={inWishlist}
           onClick={(e) => {
             stopLink(e);
             void toggleProductWishlist(product, inWishlist, addWishlist, removeWishlist, toastT);
           }}
         >
-          {inWishlist ? <IoIosHeart size={22} /> : <IoIosHeartEmpty size={22} />}
+          {inWishlist ? (
+            <IoIosHeart size={22} className="size-[22px]" />
+          ) : (
+            <IoIosHeartEmpty size={22} className="size-[22px]" />
+          )}
         </button>
       </div>
 

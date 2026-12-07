@@ -1,7 +1,7 @@
 import HeaderSection from "@/components/ui/HeaderSection";
 import { getSettings } from "@/lib/api/settings";
 import siteData from "@/lib/data/site.json";
-import { telEgyptHref } from "@/lib/utils";
+import { mapsHref, telEgyptHref } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
 import { CiLocationOn, CiMail, CiPhone } from "react-icons/ci";
 
@@ -11,17 +11,16 @@ export default async function ContactInfo() {
   const address = store.showroom ?? siteData.contact.address;
   const phone = store.phone ?? siteData.contact.phones[0];
   const email = store.email ?? siteData.contact.email;
-  const mapUrl = store.map_url ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  const locationHref = mapsHref(address, store.map_url);
 
   return (
     <div className="h-full">
       <HeaderSection subtitle={t("title")} title={t("title")} className="mb-6 about-header" />
-      
 
       <ul className="grid gap-4 text-base mt-6">
         <li>
           <a
-            href={mapUrl}
+            href={locationHref}
             target="_blank"
             rel="noreferrer"
             className="flex gap-3 transition hover:text-(--primary)"

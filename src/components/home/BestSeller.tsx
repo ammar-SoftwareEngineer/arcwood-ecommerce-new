@@ -1,15 +1,17 @@
-import { getHomeSection } from "@/lib/api/cms";
+import { getHome, getHomeSection } from "@/lib/api/cms";
 import ButtonMore from "../ui/ButtonMore";
 import ProductGrid from "../products/ProductGrid";
 import HeaderSection from "../ui/HeaderSection";
-import { getProducts } from "@/lib/api/products";
 import { getTranslations } from "next-intl/server";
 
 export default async function BestSeller() {
-  const t = await getTranslations("home");
-  const heading = await getHomeSection("best_seller_heading");
-  const { products } = await getProducts({ best_seller: true, limit: 8 });
+  const [t, heading, home] = await Promise.all([
+    getTranslations("home"),
+    getHomeSection("best_seller_heading"),
+    getHome(),
+  ]);
 
+  const products = home.best_sellers.slice(0, 8);
   if (products.length === 0) return null;
 
   return (
@@ -19,7 +21,7 @@ export default async function BestSeller() {
           subtitle={heading?.eyebrow ?? t("bestSeller.subtitle")}
           title={heading?.title ?? t("bestSeller.title")}
         />
-        <ProductGrid products={products}  />
+        <ProductGrid products={products} />
         <ButtonMore href="/products" text={t("cta.viewAllProducts")} />
       </div>
     </section>

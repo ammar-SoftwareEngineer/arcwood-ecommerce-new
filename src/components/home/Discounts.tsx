@@ -1,7 +1,7 @@
 import DiscountCountdown from "@/components/discounts/DiscountCountdown";
 import ButtonMore from "@/components/ui/ButtonMore";
 import HeaderSection from "@/components/ui/HeaderSection";
-import { getDiscountsBanner } from "@/lib/api/discountsBanner";
+import { getDiscountsBanner } from "@/lib/api/cms";
 
 import { getLocale } from "next-intl/server";
 

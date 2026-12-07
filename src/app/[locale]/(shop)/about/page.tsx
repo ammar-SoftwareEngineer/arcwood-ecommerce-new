@@ -3,9 +3,8 @@ import { seoMetadata } from "@/lib/api/seo";
 import AboutSectionRow from "@/components/about/AboutSectionRow";
 import WhyUs from "@/components/about/WhyUs";
 import HeroPages from "@/components/layout/hero/HeroPages";
-import { getAboutSections } from "@/lib/api/about";
+import { getAboutSections, getWhyUs } from "@/lib/api/cms";
 import { getTranslations } from "next-intl/server";
-import { getWhyUs } from "@/lib/api/why";
 export async function generateMetadata({
   params,
 }: {

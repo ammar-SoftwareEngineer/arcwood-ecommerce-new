@@ -1,18 +1,18 @@
 import ButtonMore from "@/components/ui/ButtonMore";
 import HeaderSection from "@/components/ui/HeaderSection";
 import ProductGrid from "@/components/products/ProductGrid";
-import { getHomeSection } from "@/lib/api/cms";
-import { getProducts } from "@/lib/api/products";
+import { getHome, getHomeSection } from "@/lib/api/cms";
 import { getTranslations } from "next-intl/server";
 import "@/styles/home/products.css";
 
 export default async function Products() {
-  const [t, heading, { products }] = await Promise.all([
+  const [t, heading, home] = await Promise.all([
     getTranslations("home"),
     getHomeSection("new_arrivals_heading"),
-    getProducts({ limit: 8, featured: true }),
+    getHome(),
   ]);
 
+  const products = home.new_arrivals.slice(0, 8);
   if (products.length === 0) return null;
 
   return (

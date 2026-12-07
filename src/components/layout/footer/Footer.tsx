@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { getSettings } from "@/lib/api/settings";
 import siteData from "@/lib/data/site.json";
 import { productsPath } from "@/lib/products/product-query";
-import { telEgyptHref } from "@/lib/utils";
+import { mapsHref, telEgyptHref } from "@/lib/utils";
 import { footerQuickLinks, footerSocialOrder } from "./footer-links";
 import { FaCcAmex, FaCcMastercard, FaCcPaypal, FaCcVisa, FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
 import Image from "next/image";
@@ -89,9 +89,16 @@ export default async function Footer() {
           <div className="lg:col-span-3">
             <h5 className="mb-3 text-lg font-bold text-(--primary)">{t("sections.contact")}</h5>
             <ul className="grid gap-4 text-base">
-              <li className="flex gap-2">
-                <CiLocationOn size={25} aria-hidden />
-                {contact.address}
+              <li>
+                <a
+                  href={mapsHref(contact.address, store.map_url)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex gap-2 hover:text-(--primary)"
+                >
+                  <CiLocationOn size={25} className="shrink-0" aria-hidden />
+                  <span>{contact.address}</span>
+                </a>
               </li>
               <li>
                 <a href={telEgyptHref(contact.phones[0])} className="flex items-center gap-2">
