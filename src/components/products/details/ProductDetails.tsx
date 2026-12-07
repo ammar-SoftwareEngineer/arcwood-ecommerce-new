@@ -28,6 +28,7 @@ export default function ProductDetails({
 }) {
   const isAr = useLocale() === "ar";
   const t = useTranslations("products.details");
+  const tProducts = useTranslations("products");
   const [tab, setTab] = useState<TabId>("specifications");
 
   const variants = product.variants ?? [];
@@ -51,11 +52,23 @@ export default function ProductDetails({
         <div className="col-span-12 lg:col-span-6">
           <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
             <div className="space-y-2 border-b border-black/10 pb-4">
-              {product.category && (
-                <span className="inline-block bg-(--primary) px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-white">
-                  {product.category}
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {product.category ? (
+                  <span className="quick-view-badge text-sm">
+                    {product.category}
+                  </span>
+                ) : null}
+                {product.is_featured ? (
+                  <span className="quick-view-badge text-sm">
+                    {tProducts("new")}
+                  </span>
+                ) : null}
+                {product.is_best_seller ? (
+                  <span className="quick-view-badge text-sm">
+                    {tProducts("quickView.bestSeller")}
+                  </span>
+                ) : null}
+              </div>
               <h1 className="text-xl font-semibold leading-snug text-neutral-900 sm:text-2xl lg:text-3xl">
                 {product.name}
               </h1>
