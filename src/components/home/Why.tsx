@@ -35,11 +35,9 @@ export default async function Why() {
             />
             <p className="mt-6 mb-5 text-lg text-neutral-600">{why.description}</p>
             <WhyFeatures features={features} />
-            <div className="flex justify-start pt-2 [&_button]:mx-0 [&_button]:mt-4">
-              {why.cta_href && why.cta_label ? (
-                <ButtonMore href={why.cta_href} text={why.cta_label} />
-              ) : null}
-            </div>
+            {why.cta_href && why.cta_label ? (
+              <ButtonMore href={why.cta_href} text={why.cta_label} className="!mx-0" />
+            ) : null}
           </div>
         </div>
       </div>

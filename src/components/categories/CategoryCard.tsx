@@ -44,8 +44,8 @@ export default function CategoryCard({ category, variant, index }: Props) {
 
           <div className="innerBorder pointer-events-none absolute inset-0" />
 
-          <div className="badge absolute inset-0 flex h-full w-full flex-col justify-center py-3 text-white">
-            <p className="badgeName mx-auto w-fit bg-main px-3 py-1 text-center text-xl font-medium">
+          <div className="badge text-white">
+            <p className="badgeName w-fit max-w-[80%] bg-main px-3 py-1 text-center text-xl font-medium">
               {category.name}
             </p>
           </div>
