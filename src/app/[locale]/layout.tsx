@@ -7,6 +7,7 @@ import logo from "../../../public/logo/logoIcon.png";
 
 import Footer from "@/components/layout/footer/Footer";
 import Header from "@/components/layout/header/Header";
+import RevealOnScroll from "@/components/layout/RevealOnScroll";
 import AuthProvider from "@/components/providers/AuthProvider";
 import { routing } from "@/i18n/routing";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -21,21 +22,21 @@ import StoreProvider from "@/components/providers/StoreProvider";
 const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
   variable: "--font-barlow-condensed",
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
 const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin"],
   variable: "--font-cormorant-garamond",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
 const cairo = Cairo({
-  subsets: ["latin", "arabic"],
+  subsets: ["arabic"],
   variable: "--font-cairo",
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -95,28 +96,29 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className={`${barlowCondensed.variable} ${cormorantGaramond.variable} ${cairo.variable} h-full antialiased`}
+      className={`${locale === "ar" ? cairo.variable : `${barlowCondensed.variable} ${cormorantGaramond.variable}`} h-full antialiased`}
     >
       <head>
         <link rel="icon" href={logo.src} />
       </head>
-      <body className="min-h-full ">
+      <body className="min-h-full">
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
             <StoreProvider>
-            <Header
-              categoryItems={categoryItems}
-              contact={contact}
-              social={{
-                facebook: social.facebook ?? siteData.social.facebook,
-                instagram: social.instagram ?? siteData.social.instagram,
-                twitter: social.x ?? siteData.social.twitter,
-                whatsapp: whatsapp ? `https://wa.me/${whatsapp}` : siteData.social.whatsapp,
-              }}
-              announcement={announcement?.body ?? announcement?.title}
-            />
-            {children}
-            <Footer />
+              <Header
+                categoryItems={categoryItems}
+                contact={contact}
+                social={{
+                  facebook: social.facebook ?? siteData.social.facebook,
+                  instagram: social.instagram ?? siteData.social.instagram,
+                  twitter: social.x ?? siteData.social.twitter,
+                  whatsapp: whatsapp ? `https://wa.me/${whatsapp}` : siteData.social.whatsapp,
+                }}
+                announcement={announcement?.body ?? announcement?.title}
+              />
+              {children}
+              <Footer />
+              <RevealOnScroll />
             </StoreProvider>
           </AuthProvider>
         </NextIntlClientProvider>

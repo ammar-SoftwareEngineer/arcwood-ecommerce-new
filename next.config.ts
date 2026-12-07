@@ -39,8 +39,9 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  transpilePackages: ['swiper', 'swiper/react'],
+  transpilePackages: ["swiper", "swiper/react"],
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: backendImagePatterns(),
   },
   experimental: {

@@ -47,11 +47,16 @@ export async function apiRequest<T>(
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (guestToken) headers.set("X-Guest-Token", guestToken);
 
+  const isMutation = Boolean(method && method !== "GET");
+  const isPrivate = Boolean(token || guestToken);
   const response = await fetch(url, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
-    cache: "no-store",
+    // Public catalog/content can be cached briefly; auth/cart stays fresh
+    ...(isMutation || isPrivate
+      ? { cache: "no-store" as const }
+      : { next: { revalidate: 60 } }),
     redirect: "error",
     signal: AbortSignal.timeout(15000),
   });

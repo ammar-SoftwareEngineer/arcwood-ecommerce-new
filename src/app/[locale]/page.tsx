@@ -1,5 +1,4 @@
 import SeoScripts from "@/components/layout/SeoScripts";
-import Partners from "@/components/home/Partners";
 import { seoMetadata } from "@/lib/api/seo";
 import BestSeller from "@/components/home/BestSeller";
 import Discounts from "@/components/home/Discounts";
@@ -8,8 +7,14 @@ import Products from "@/components/home/Products";
 import Blogs from "@/components/home/Blogs";
 import Why from "@/components/home/Why";
 import Categories from "@/components/home/Categories";
-
-import { getHome } from "@/lib/api/cms";
+import {
+  discountsFromHome,
+  getHome,
+  homeSection,
+  whyFromHome,
+} from "@/lib/api/cms";
+import { getCategories } from "@/lib/api/categories";
+import { listBlogs } from "@/lib/api/blogs";
 
 export async function generateMetadata() {
   const { page } = await getHome();
@@ -17,21 +22,35 @@ export async function generateMetadata() {
 }
 
 export default async function Home() {
-  const { banners, page } = await getHome();
-  const slides = banners.home_hero.flatMap(({ image_url }) => image_url ? [{ image: image_url }] : []);
+  const [home, categories, blogs] = await Promise.all([
+    getHome(),
+    getCategories(),
+    listBlogs(1, 3),
+  ]);
 
+  const slides = home.banners.home_hero.flatMap(({ image_url }) =>
+    image_url ? [{ image: image_url }] : [],
+  );
 
   return (
     <div>
-      <SeoScripts seo={page?.seo} />
+      <SeoScripts seo={home.page?.seo} />
       <HeroSection key={slides.map(({ image }) => image).join()} apiSlides={slides} />
-      <Categories />
-      <Products />
-      <Why />
-      <BestSeller />
-      <Discounts />
-      <Blogs />
- 
+      <Categories
+        categories={categories}
+        heading={homeSection(home, "categories_heading")}
+      />
+      <Products
+        products={home.new_arrivals.slice(0, 8)}
+        heading={homeSection(home, "new_arrivals_heading")}
+      />
+      <Why why={whyFromHome(home)} />
+      <BestSeller
+        products={home.best_sellers.slice(0, 8)}
+        heading={homeSection(home, "best_seller_heading")}
+      />
+      <Discounts banner={discountsFromHome(home)} />
+      <Blogs blogs={blogs.data} heading={homeSection(home, "blogs_heading")} />
     </div>
   );
 }

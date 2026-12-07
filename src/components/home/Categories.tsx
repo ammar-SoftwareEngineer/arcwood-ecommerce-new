@@ -1,16 +1,17 @@
 import CategoryGrid from "@/components/categories/CategoryGrid";
 import ButtonMore from "@/components/ui/ButtonMore";
 import HeaderSection from "@/components/ui/HeaderSection";
-import { getCategories } from "@/lib/api/categories";
-import { getHomeSection } from "@/lib/api/cms";
+import type { Category } from "@/lib/api/categories";
+import type { PageSection } from "@/lib/api/cms";
 import { getTranslations } from "next-intl/server";
 
-export default async function Categories() {
-  const [categories, t, heading] = await Promise.all([
-    getCategories(),
-    getTranslations("home"),
-    getHomeSection("categories_heading"),
-  ]);
+type Props = {
+  categories: Category[];
+  heading?: PageSection | null;
+};
+
+export default async function Categories({ categories, heading }: Props) {
+  const t = await getTranslations("home");
 
   return (
     <section className="categories-section py-12">
@@ -19,7 +20,7 @@ export default async function Categories() {
           subtitle={heading?.eyebrow ?? t("categories.subtitle")}
           title={heading?.title ?? t("categories.title")}
         />
-        <CategoryGrid categories={categories} />
+        <CategoryGrid categories={categories.slice(0, 8)} />
         <ButtonMore href="/categories" text={t("cta.viewAllCategories")} />
       </div>
     </section>

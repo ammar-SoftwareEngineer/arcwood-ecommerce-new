@@ -1,9 +1,6 @@
-"use client";
-
 import HeaderSection from "@/components/ui/HeaderSection";
 import type { AboutSection } from "@/lib/api/cms";
 import Image from "next/image";
-import { motion } from "framer-motion";
 
 export default function AboutSectionRow({
   sectionAbout,
@@ -15,7 +12,7 @@ export default function AboutSectionRow({
   return (
     <div
       className={`grid grid-cols-12 items-center gap-8 lg:gap-12 ${
-        reverse ? "lg:[&>*:first-child]:order-2 bg-gray-100" : ""
+        reverse ? "bg-gray-100 lg:[&>*:first-child]:order-2" : ""
       }`}
     >
       <div className="col-span-12 lg:col-span-6">
@@ -24,41 +21,28 @@ export default function AboutSectionRow({
           title={sectionAbout.title}
           className={reverse ? "about-header px-4 pt-4" : "about-header"}
         />
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5 }}
+        <p
+          className={`reveal reveal-delay-1 mt-10 text-base leading-7 text-neutral-600 md:text-lg ${
+            reverse ? "px-8" : ""
+          }`}
         >
-          <p
-            className={`mt-10 text-base leading-7 text-neutral-600 md:text-lg ${
-              reverse ? "px-8" : ""
-            }`}
-          >
-            {sectionAbout.description}
-          </p>
-        </motion.div>
+          {sectionAbout.description}
+        </p>
       </div>
 
       <div className="col-span-12 lg:col-span-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5 }}
-        >
-          {sectionAbout.image ? (
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-0 shadow-md">
-              <Image
-                src={sectionAbout.image ?? ""}
-                alt={sectionAbout.image_alt}
-                fill
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-              />
-            </div>
-          ) : null}
-        </motion.div>
+        {sectionAbout.image ? (
+          <div className="reveal reveal-delay-2 relative aspect-[4/3] w-full overflow-hidden shadow-md">
+            <Image
+              src={sectionAbout.image}
+              alt={sectionAbout.image_alt}
+              fill
+              loading="lazy"
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+            />
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -2,19 +2,13 @@
 
 import CategoryCard from "@/components/categories/CategoryCard";
 import type { Category } from "@/lib/api/categories";
-import { motion } from "framer-motion";
 import { Autoplay } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 
 export default function CategoryGrid({ categories }: { categories: Category[] }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.55, delay: 0.1 }}
-    >
+    <div>
       <section className="hidden grid-cols-12 justify-items-center gap-8 md:grid">
         {categories.map((category, index) => (
           <CategoryCard
@@ -26,12 +20,12 @@ export default function CategoryGrid({ categories }: { categories: Category[] })
         ))}
       </section>
 
-      <section className="w-full overflow-visible px-4 pb-8 md:hidden">
+      <section className="reveal w-full overflow-visible px-4 pb-8 md:hidden">
         <Swiper
           modules={[Autoplay]}
-          spaceBetween={0}
-          slidesPerView="auto"
-          loop
+          spaceBetween={20}
+          slidesPerView={1}
+          loop={categories.length > 1}
           autoplay={{
             delay: 3500,
             disableOnInteraction: false,
@@ -40,8 +34,6 @@ export default function CategoryGrid({ categories }: { categories: Category[] })
           breakpoints={{
             480: { slidesPerView: 1, spaceBetween: 20 },
             640: { slidesPerView: 2, spaceBetween: 24 },
-            1024: { slidesPerView: 3, spaceBetween: 28 },
-            1400: { slidesPerView: 4, spaceBetween: 28 },
           }}
           className="category-swiper"
         >
@@ -56,6 +48,6 @@ export default function CategoryGrid({ categories }: { categories: Category[] })
           ))}
         </Swiper>
       </section>
-    </motion.div>
+    </div>
   );
 }

@@ -1,22 +1,22 @@
-import { getHome, getHomeSection } from "@/lib/api/cms";
-import ButtonMore from "../ui/ButtonMore";
-import ProductGrid from "../products/ProductGrid";
-import HeaderSection from "../ui/HeaderSection";
+import ButtonMore from "@/components/ui/ButtonMore";
+import ProductGrid from "@/components/products/ProductGrid";
+import HeaderSection from "@/components/ui/HeaderSection";
+import type { PageSection } from "@/lib/api/cms";
+import type { Product } from "@/lib/api/products";
 import { getTranslations } from "next-intl/server";
 
-export default async function BestSeller() {
-  const [t, heading, home] = await Promise.all([
-    getTranslations("home"),
-    getHomeSection("best_seller_heading"),
-    getHome(),
-  ]);
+type Props = {
+  products: Product[];
+  heading?: PageSection | null;
+};
 
-  const products = home.best_sellers.slice(0, 8);
+export default async function BestSeller({ products, heading }: Props) {
+  const t = await getTranslations("home");
   if (products.length === 0) return null;
 
   return (
-    <section className="best-seller-section py-12 bg-gray-100">
-      <div className="container mx-auto px-8 xl:px-16 py-12">
+    <section className="best-seller-section bg-gray-100 py-12">
+      <div className="container mx-auto px-8 py-12 xl:px-16">
         <HeaderSection
           subtitle={heading?.eyebrow ?? t("bestSeller.subtitle")}
           title={heading?.title ?? t("bestSeller.title")}

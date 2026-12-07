@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { Category } from "@/lib/api/categories";
@@ -14,7 +11,7 @@ type Props = {
 
 export default function CategoryCard({ category, variant, index }: Props) {
   return (
-    <motion.div
+    <div
       className={
         variant === "grid"
           ? "col-span-12 sm:col-span-6 lg:col-span-4 xl:col-span-3"
@@ -22,12 +19,8 @@ export default function CategoryCard({ category, variant, index }: Props) {
       }
     >
       <Link href={productsPath({ category: category.slug })}>
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5, delay: index * 0.08 }}
-          className="hex hex-outer relative h-[350px] w-[300px]"
+        <div
+          className={`hex hex-outer relative h-[350px] w-[300px] reveal reveal-delay-${Math.min(index, 7)}`}
         >
           <div className="hex-content bg-neutral-100">
             {category.image_url ? (
@@ -37,7 +30,7 @@ export default function CategoryCard({ category, variant, index }: Props) {
                 fill
                 sizes="250px"
                 className="object-cover"
-                priority={index < 4}
+                priority={index < 2}
               />
             ) : null}
           </div>
@@ -49,8 +42,8 @@ export default function CategoryCard({ category, variant, index }: Props) {
               {category.name}
             </p>
           </div>
-        </motion.div>
+        </div>
       </Link>
-    </motion.div>
+    </div>
   );
 }
