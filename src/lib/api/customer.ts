@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { getToken } from "next-auth/jwt";
 import { cache } from "react";
-import { ApiError, apiRequest, type ApiData } from "./client";
+import { ApiError, apiRequest, type ApiData, type ApiOptions } from "./client";
 
 const guestCookie = "arcwood-guest";
 
@@ -16,8 +16,20 @@ export type User = {
 
 export type LoginResponse = ApiData<{ token: string; user: User }>;
 
+export type Address = {
+  id: number;
+  label: string | null;
+  phone: string;
+  line: string;
+  city: string;
+  postal_code: string;
+  is_default: boolean;
+};
+
+/** Guest cart/wishlist identity stored in an httpOnly cookie. */
 export async function guestCredentials() {
   const store = await cookies();
+
   return {
     guestToken: store.get(guestCookie)?.value,
     onGuestToken(token: string) {
@@ -32,43 +44,48 @@ export async function guestCredentials() {
   };
 }
 
+/** Laravel token saved in the NextAuth session after login. */
 export const getCustomerToken = cache(async () => {
   const secret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
   if (!secret) return undefined;
+
   const req = { headers: await headers() };
-  const jwt = await getToken({ req, secret, secureCookie: true })
-    ?? await getToken({ req, secret, secureCookie: false });
+  const jwt =
+    (await getToken({ req, secret, secureCookie: true })) ??
+    (await getToken({ req, secret, secureCookie: false }));
+
   return typeof jwt?.backendToken === "string" ? jwt.backendToken : undefined;
 });
 
-export async function customerRequest<T>(path: string, options: Parameters<typeof apiRequest<T>>[1] = {}) {
+/**
+ * Cart, wishlist, and checkout use this.
+ * Logged-in customers send a Bearer token; guests send the guest cookie.
+ */
+export async function customerRequest<T>(path: string, options: ApiOptions = {}) {
   const token = await getCustomerToken();
-  return apiRequest<T>(path, { ...options, ...(token ? { token } : await guestCredentials()) });
+  if (token) return apiRequest<T>(path, { ...options, token });
+
+  const guest = await guestCredentials();
+  return apiRequest<T>(path, { ...options, ...guest });
 }
 
 export const getProfile = cache(async () => {
   const token = await getCustomerToken();
   if (!token) return null;
+
   try {
-    return (await apiRequest<ApiData<User>>("account/profile", { token })).data;
+    const response = await apiRequest<ApiData<User>>("account/profile", { token });
+    return response.data;
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return null;
     throw error;
   }
 });
 
-export type Address = {
-  id: number;
-  label: string | null;
-  phone: string;
-  line: string;
-  city: string;
-  postal_code: string;
-  is_default: boolean;
-};
-
 export async function getAddresses() {
   const token = await getCustomerToken();
   if (!token) return null;
-  return (await apiRequest<ApiData<Address[]>>("account/addresses", { token })).data;
+
+  const response = await apiRequest<ApiData<Address[]>>("account/addresses", { token });
+  return response.data;
 }

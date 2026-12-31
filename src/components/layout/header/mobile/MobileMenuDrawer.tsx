@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import Image, { type StaticImageData } from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faChevronDown,
   faEnvelope,
   faLocationDot,
   faPhoneVolume,
@@ -90,26 +89,23 @@ export default function MobileMenuDrawer({
                 </Link>
               </li>
             ))}
-            <li>
-              <details>
-                <summary className="flex cursor-pointer items-center justify-between rounded-none px-2 py-2 text-lg font-medium text-black/80 transition hover:bg-black/5 hover:text-black">
-                  {categoriesLabel}
-                  <FontAwesomeIcon icon={faChevronDown} className="text-xs" aria-hidden />
-                </summary>
-                <ul className="mt-1 flex flex-col">
-                  {categoryItems.map((item) => (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={onClose}
-                        className="block rounded-0 px-5 py-2 text-base text-black/70 transition hover:bg-black/5 hover:text-black"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </details>
+            <li className="mt-2 border-t border-black/10 pt-2">
+              <p className="px-2 py-2 text-sm font-semibold uppercase tracking-wide text-black/50">
+                {categoriesLabel}
+              </p>
+              <ul className="flex flex-col">
+                {categoryItems.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={onClose}
+                      className="block rounded-0 px-4 py-2 text-base text-black/70 transition hover:bg-black/5 hover:text-black"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </li>
           </ul>
 

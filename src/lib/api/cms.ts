@@ -16,13 +16,26 @@ export type PageSection = {
 };
 
 type Page = { title: string; sections: PageSection[]; seo?: Seo };
-type Banner = { image_url: string | null; image_alt: string | null; link: string | null; title: string | null };
+
+type Banner = {
+  image_url: string | null;
+  image_alt: string | null;
+  link: string | null;
+  title: string | null;
+};
 
 export type Home = {
   page: Page | null;
   banners: { home_hero: Banner[]; home_promo: Banner[] };
   new_arrivals: Product[];
   best_sellers: Product[];
+};
+
+type ApiHome = {
+  page: Page | null;
+  banners: Home["banners"];
+  new_arrivals: unknown[];
+  best_sellers: unknown[];
 };
 
 export type WhyUsData = {
@@ -41,12 +54,35 @@ export type WhyUsData = {
 
 export type DiscountsBanner = NonNullable<ReturnType<typeof discountsFromHome>>;
 
+export const getHome = cache(async (): Promise<Home> => {
+  const { data } = await apiRequest<ApiData<ApiHome>>("home");
+
+  return {
+    page: data.page,
+    banners: data.banners,
+    new_arrivals: mapProducts(data.new_arrivals),
+    best_sellers: mapProducts(data.best_sellers),
+  };
+});
+
+export const getCmsPage = cache(async (key: string, locale?: string) => {
+  const response = await apiOrNull(
+    apiRequest<ApiData<Page>>(`pages/${encodeURIComponent(key)}`, { locale }),
+  );
+  return response?.data ?? null;
+});
+
 export function homeSection(home: Home, key: string) {
   return home.page?.sections.find((section) => section.key === key);
 }
 
+export async function getHomeSection(key: string) {
+  return homeSection(await getHome(), key);
+}
+
 export function whyFromSection(section: PageSection | undefined | null): WhyUsData | null {
   if (!section) return null;
+
   return {
     id: section.key,
     subtitle: section.eyebrow,
@@ -64,6 +100,14 @@ export function whyFromSection(section: PageSection | undefined | null): WhyUsDa
 
 export function whyFromHome(home: Home) {
   return whyFromSection(homeSection(home, "why_choose_us"));
+}
+
+export async function getWhyUs(page: "home" | "about" = "home") {
+  if (page === "home") return whyFromHome(await getHome());
+
+  const content = await getCmsPage("about");
+  const section = content?.sections.find(({ key }) => key === "why_choose_us");
+  return whyFromSection(section);
 }
 
 export function discountsFromHome(home: Home) {
@@ -85,39 +129,13 @@ export function discountsFromHome(home: Home) {
   };
 }
 
-export const getHome = cache(async (): Promise<Home> => {
-  const data = (
-    await apiRequest<
-      ApiData<{
-        page: Page | null;
-        banners: Home["banners"];
-        new_arrivals: unknown[];
-        best_sellers: unknown[];
-      }>
-    >("home")
-  ).data;
-
-  return {
-    page: data.page,
-    banners: data.banners,
-    new_arrivals: mapProducts(data.new_arrivals),
-    best_sellers: mapProducts(data.best_sellers),
-  };
-});
-
-export const getCmsPage = cache(async (key: string, locale?: string) => {
-  const response = await apiOrNull(
-    apiRequest<ApiData<Page>>(`pages/${encodeURIComponent(key)}`, { locale }),
-  );
-  return response?.data ?? null;
-});
-
-export async function getHomeSection(key: string) {
-  return homeSection(await getHome(), key);
+export async function getDiscountsBanner() {
+  return discountsFromHome(await getHome());
 }
 
 export async function getAboutSections() {
   const page = await getCmsPage("about");
+
   return (page?.sections ?? [])
     .filter(({ key }) => key !== "why_choose_us")
     .sort((a, b) => a.sort - b.sort)
@@ -133,13 +151,3 @@ export async function getAboutSections() {
 }
 
 export type AboutSection = Awaited<ReturnType<typeof getAboutSections>>[number];
-
-export async function getWhyUs(page: "home" | "about" = "home") {
-  if (page === "home") return whyFromHome(await getHome());
-  const content = await getCmsPage("about");
-  return whyFromSection(content?.sections.find(({ key }) => key === "why_choose_us"));
-}
-
-export async function getDiscountsBanner() {
-  return discountsFromHome(await getHome());
-}

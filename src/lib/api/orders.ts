@@ -40,10 +40,17 @@ export async function getOrder(number: string, token: string) {
   return response?.data ?? null;
 }
 
-export async function getTrackedOrder(number: string, { token, email }: { token?: string; email?: string }) {
+export async function getTrackedOrder(
+  number: string,
+  { token, email }: { token?: string; email?: string },
+) {
   if (!token && !email) return null;
-  const response = await apiOrNull(apiRequest<ApiData<OrderDetails>>(`orders/${encodeURIComponent(number)}`, {
-    token, query: { email },
-  }));
+
+  const response = await apiOrNull(
+    apiRequest<ApiData<OrderDetails>>(`orders/${encodeURIComponent(number)}`, {
+      token,
+      query: { email },
+    }),
+  );
   return response?.data ?? null;
 }

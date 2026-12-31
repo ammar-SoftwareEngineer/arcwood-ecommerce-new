@@ -10,5 +10,6 @@ export type Collection = {
 };
 
 export async function getCollections() {
-  return (await apiRequest<ApiData<Collection[]>>("collections")).data;
+  const response = await apiRequest<ApiData<Collection[]>>("collections");
+  return response.data;
 }

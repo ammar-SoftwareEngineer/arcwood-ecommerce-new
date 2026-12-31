@@ -1,7 +1,7 @@
 import type { Seo } from "./seo";
 import { apiOrNull, apiRequest, type ApiData, type ApiPage } from "./client";
 
-/** Blog as used in the UI (API already localizes via Accept-Language) */
+/** Blog as used in the UI. The API already localizes text via Accept-Language. */
 export type Blog = {
   id: number;
   slug: string;
@@ -28,26 +28,12 @@ type ApiBlog = {
   seo?: Seo;
 };
 
-function mapBlog(row: ApiBlog): Blog {
-  return {
-    id: row.id,
-    slug: row.slug,
-    href: `/blogs/${row.slug}`,
-    title: row.title,
-    description: row.excerpt ?? "",
-    content: row.body ?? "",
-    image: row.cover_url ?? "",
-    imageAlt: row.title,
-    author: "Arcwood",
-    category: "",
-    publishedAt: row.published_at,
-    seo: row.seo,
-  };
-}
-
 export async function listBlogs(page = 1, perPage = 12) {
   const { data, meta } = await apiRequest<ApiPage<ApiBlog>>("blogs", {
-    query: { page: Math.max(page, 1), per_page: Math.min(48, Math.max(perPage, 1)) },
+    query: {
+      page: Math.max(page, 1),
+      per_page: Math.min(48, Math.max(perPage, 1)),
+    },
   });
 
   return {
@@ -71,4 +57,21 @@ export async function getBlogBySlug(slug: string) {
 export async function listLatestBlogs(excludeId: number, limit = 8) {
   const { data } = await listBlogs(1, limit + 1);
   return data.filter((blog) => blog.id !== excludeId).slice(0, limit);
+}
+
+function mapBlog(row: ApiBlog): Blog {
+  return {
+    id: row.id,
+    slug: row.slug,
+    href: `/blogs/${row.slug}`,
+    title: row.title,
+    description: row.excerpt ?? "",
+    content: row.body ?? "",
+    image: row.cover_url ?? "",
+    imageAlt: row.title,
+    author: "Arcwood",
+    category: "",
+    publishedAt: row.published_at,
+    seo: row.seo,
+  };
 }

@@ -3,7 +3,7 @@ import { apiOrNull, apiRequest, type ApiData, type ApiPage } from "./client";
 import type { Seo } from "./seo";
 import type { SortValue } from "@/lib/products/product-query";
 
-/** Product as used in the UI (API already localizes via Accept-Language) */
+/** Product as used in the UI. The API already localizes text via Accept-Language. */
 export type Product = {
   id: string;
   name: string;
@@ -35,11 +35,24 @@ export type Product = {
   seo?: Seo;
 };
 
-type ProductVariant = { id: number; is_default: boolean; stock: number; label: string; price: number };
-type ProductReview = { id: number; author_name: string; rating: number; body: string | null };
+type ProductVariant = {
+  id: number;
+  is_default: boolean;
+  stock: number;
+  label: string;
+  price: number;
+};
+
+type ProductReview = {
+  id: number;
+  author_name: string;
+  rating: number;
+  body: string | null;
+};
+
 type ApiImage = string | { url?: string | null; src?: string | null; path?: string | null } | null;
 
-/** Wire shape from the backend — keep private; app code uses Product */
+/** Shape returned by the backend. App code should use `Product`. */
 type ApiProduct = {
   id: number;
   name: string;
@@ -62,67 +75,11 @@ type ApiProduct = {
   seo?: Seo;
 };
 
-function resolveImageUrl(value: ApiImage): string | null {
-  if (!value) return null;
+type ApiProductDetail = ApiData<ApiProduct> & { related: ApiProduct[] };
 
-  const raw =
-    typeof value === "string"
-      ? value.trim()
-      : (value.url ?? value.src ?? value.path)?.trim() ?? "";
-  if (!raw) return null;
-  if (/^https?:\/\//i.test(raw) || raw.startsWith("data:")) return raw;
-
-  const backend = process.env.NEXT_PUBLIC_BACKEND_BASE_URL?.trim();
-  if (!backend) return raw.startsWith("/") ? raw : `/${raw}`;
-
-  try {
-    const origin = new URL(backend).origin;
-    return new URL(raw.startsWith("/") ? raw : `/${raw}`, origin).href;
-  } catch {
-    return raw;
-  }
-}
-
-function mapGalleryImages(gallery: ApiImage[] | null | undefined): string[] | null {
-  if (!gallery?.length) return null;
-  const urls = gallery
-    .map((item) => resolveImageUrl(item))
-    .filter((url): url is string => Boolean(url));
-  return urls.length ? urls : null;
-}
-
-function mapProduct(row: ApiProduct): Product {
-  const image_url =
-    resolveImageUrl(row.images?.main ?? null) ?? resolveImageUrl(row.image) ?? null;
-
-  return {
-    id: String(row.id),
-    name: row.name,
-    slug: row.slug,
-    category: row.category?.name ?? null,
-    category_id: row.category ? String(row.category.id) : null,
-    price_egp: Number(row.price ?? 0),
-    image_url,
-    gallery_images: mapGalleryImages(row.images?.gallery),
-    description: row.description,
-    short_description: row.short_description,
-    material: row.material,
-    code: row.sku,
-    is_featured: Boolean(row.is_featured),
-    is_best_seller: row.is_best_seller,
-    has_variants: row.has_variants,
-    default_variant_id: row.default_variant_id,
-    created_at: row.created_at,
-    variants: row.variants,
-    reviews: row.reviews,
-    seo: row.seo,
-  };
-}
-
-/** Map raw API product rows (wishlist/compare/home) → UI Product[] */
-export function mapProducts(rows: unknown[]): Product[] {
-  return (rows as ApiProduct[]).map(mapProduct);
-}
+type ApiProductList = ApiPage<ApiProduct> & {
+  filters?: { materials?: string[] };
+};
 
 export type GetProductsOptions = {
   page?: number;
@@ -139,23 +96,8 @@ export type GetProductsOptions = {
 };
 
 export async function getProducts(options: GetProductsOptions = {}) {
-  const limit = Math.min(48, Math.max(1, options.limit ?? 9));
-  const response = await apiRequest<
-    ApiPage<ApiProduct> & { filters?: { materials?: string[] } }
-  >("products", {
-    query: {
-      page: Math.max(1, options.page ?? 1),
-      per_page: limit,
-      category: options.category,
-      collection: options.collection,
-      material: options.material,
-      min: options.min,
-      max: options.max,
-      search: options.search,
-      sort: options.sort,
-      featured: options.featured ? 1 : undefined,
-      best_seller: options.best_seller ? 1 : undefined,
-    },
+  const response = await apiRequest<ApiProductList>("products", {
+    query: productsQuery(options),
   });
 
   return {
@@ -168,11 +110,7 @@ export async function getProducts(options: GetProductsOptions = {}) {
 }
 
 const getProductDetail = cache((slug: string) =>
-  apiOrNull(
-    apiRequest<ApiData<ApiProduct> & { related: ApiProduct[] }>(
-      `products/${encodeURIComponent(slug)}`,
-    ),
-  ),
+  apiOrNull(apiRequest<ApiProductDetail>(`products/${encodeURIComponent(slug)}`)),
 );
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
@@ -188,4 +126,90 @@ export async function getRelatedProducts(product: Product, limit = 12): Promise<
 
 export async function getCartProduct(slug: string): Promise<Product | null> {
   return getProductBySlug(slug);
+}
+
+/** Convert raw API rows from home, wishlist, or compare into UI products. */
+export function mapProducts(rows: unknown[]): Product[] {
+  return (rows as ApiProduct[]).map(mapProduct);
+}
+
+function productsQuery(options: GetProductsOptions) {
+  const limit = Math.min(48, Math.max(1, options.limit ?? 9));
+
+  return {
+    page: Math.max(1, options.page ?? 1),
+    per_page: limit,
+    category: options.category,
+    collection: options.collection,
+    material: options.material,
+    min: options.min,
+    max: options.max,
+    search: options.search,
+    sort: options.sort,
+    featured: options.featured ? 1 : undefined,
+    best_seller: options.best_seller ? 1 : undefined,
+  };
+}
+
+function mapProduct(row: ApiProduct): Product {
+  return {
+    id: String(row.id),
+    name: row.name,
+    slug: row.slug,
+    category: row.category?.name ?? null,
+    category_id: row.category ? String(row.category.id) : null,
+    price_egp: Number(row.price ?? 0),
+    image_url: productImageUrl(row),
+    gallery_images: mapGalleryImages(row.images?.gallery),
+    description: row.description,
+    short_description: row.short_description,
+    material: row.material,
+    code: row.sku,
+    is_featured: Boolean(row.is_featured),
+    is_best_seller: row.is_best_seller,
+    has_variants: row.has_variants,
+    default_variant_id: row.default_variant_id,
+    created_at: row.created_at,
+    variants: row.variants,
+    reviews: row.reviews,
+    seo: row.seo,
+  };
+}
+
+function productImageUrl(row: ApiProduct) {
+  return resolveImageUrl(row.images?.main ?? null) ?? resolveImageUrl(row.image) ?? null;
+}
+
+function mapGalleryImages(gallery: ApiImage[] | null | undefined): string[] | null {
+  if (!gallery?.length) return null;
+
+  const urls = gallery
+    .map((item) => resolveImageUrl(item))
+    .filter((url): url is string => Boolean(url));
+
+  return urls.length ? urls : null;
+}
+
+function imageSource(value: ApiImage) {
+  if (!value) return "";
+  if (typeof value === "string") return value.trim();
+  return (value.url ?? value.src ?? value.path)?.trim() ?? "";
+}
+
+/** Backend images may be a full URL, a relative path, or `{ url }`. */
+function resolveImageUrl(value: ApiImage): string | null {
+  const raw = imageSource(value);
+  if (!raw) return null;
+  if (/^https?:\/\//i.test(raw) || raw.startsWith("data:")) return raw;
+
+  const backend = process.env.NEXT_PUBLIC_BACKEND_BASE_URL?.trim();
+  if (!backend) return raw.startsWith("/") ? raw : `/${raw}`;
+
+  try {
+    const origin = new URL(backend).origin;
+    const path = raw.startsWith("/") ? raw : `/${raw}`;
+    return new URL(path, origin).href;
+  } catch {
+    return raw;
+  }
 }
